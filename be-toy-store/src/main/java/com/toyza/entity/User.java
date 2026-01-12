@@ -1,9 +1,9 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Privilege;
-import com.toyza.Enums.Provider;
-import com.toyza.Enums.Role;
-import com.toyza.Enums.Status;
+import com.toyza.enums.Privilege;
+import com.toyza.enums.Provider;
+import com.toyza.enums.Role;
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +21,7 @@ public class User {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private String firstName;

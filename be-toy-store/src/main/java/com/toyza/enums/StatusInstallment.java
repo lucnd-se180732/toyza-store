@@ -1,4 +1,4 @@
-package com.toyza.Enums;
+package com.toyza.enums;
 
 public enum StatusInstallment {
     ACTIVE,

@@ -1,7 +1,7 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Status;
-import com.toyza.Enums.VoucherType;
+import com.toyza.enums.Status;
+import com.toyza.enums.VoucherType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,6 +20,7 @@ public class Voucher {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private String code;
