@@ -1,6 +1,5 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 

@@ -1,6 +1,6 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.StatusInstallment;
+import com.toyza.enums.StatusInstallment;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,6 +19,7 @@ public class Installment {
 
     @Id
     @Column(unique = true, nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @OneToOne()

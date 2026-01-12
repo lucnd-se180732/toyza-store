@@ -1,6 +1,6 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.CartStatus;
+import com.toyza.enums.CartStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,13 +11,14 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "orders")
+@Table(name = "carts")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class Cart {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Enumerated(EnumType.STRING)

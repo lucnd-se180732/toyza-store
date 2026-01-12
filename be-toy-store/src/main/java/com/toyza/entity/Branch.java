@@ -1,10 +1,7 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Status;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.toyza.enums.Status;
+import jakarta.persistence.*;
 import lombok.*;
 import java.util.UUID;
 
@@ -19,6 +16,7 @@ public class Branch {
 
     @Id
     @Column(unique = true, nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private String name;

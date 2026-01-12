@@ -1,6 +1,6 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Status;
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +18,7 @@ public class FeedBack {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private Integer rating;

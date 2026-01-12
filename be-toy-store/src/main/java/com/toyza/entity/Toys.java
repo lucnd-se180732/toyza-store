@@ -1,6 +1,6 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.Status;
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -17,6 +17,7 @@ public class Toys {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false)

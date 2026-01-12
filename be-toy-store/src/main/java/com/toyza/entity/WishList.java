@@ -17,6 +17,7 @@ public class WishList {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @OneToOne(cascade = CascadeType.ALL)

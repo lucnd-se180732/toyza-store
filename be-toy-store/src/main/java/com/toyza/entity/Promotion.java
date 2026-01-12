@@ -1,7 +1,7 @@
 package com.toyza.entity;
 
-import com.toyza.Enums.PromoionType;
-import com.toyza.Enums.Status;
+import com.toyza.enums.PromoionType;
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ManyToAny;
@@ -23,6 +23,7 @@ public class Promotion {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private String name;

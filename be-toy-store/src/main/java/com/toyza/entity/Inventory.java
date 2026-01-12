@@ -1,7 +1,7 @@
 package com.toyza.entity;
 
 
-import com.toyza.Enums.Status;
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.UUID;
@@ -9,14 +9,15 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "eventory")
+@Table(name = "inventory")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Eventory {
+public class Inventory {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private Integer quantity;

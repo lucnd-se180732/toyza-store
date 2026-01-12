@@ -16,6 +16,7 @@ public class OrderItem {
 
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID orderId;
 
 
