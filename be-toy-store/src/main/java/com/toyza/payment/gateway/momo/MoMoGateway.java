@@ -39,13 +39,10 @@ public class MoMoGateway implements PaymentGateway {
         return PaymentProvider.MOMO;
     }
 
-    /**
-     * CREATE PAYMENT – trả payUrl cho FE
-     */
+
     @Override
     public PaymentGatewayResponse createPayment(PaymentGatewayRequest request) {
         try {
-            // orderId = UUID payment (idempotent)
             String reqId = request.getTransactionCode();
 
             Map<String, Object> raw = new HashMap<>();
@@ -61,7 +58,6 @@ public class MoMoGateway implements PaymentGateway {
             raw.put("extraData", "");
             raw.put("lang", "vi");;
 
-            // 1️⃣ Build rawSignature theo spec MoMo (THỨ TỰ RẤT QUAN TRỌNG)
             String rawSignature =
                     "accessKey=" + properties.getAccessKey()
                             + "&amount=" + raw.get("amount")
@@ -74,11 +70,9 @@ public class MoMoGateway implements PaymentGateway {
                             + "&requestId=" + reqId
                             + "&requestType=" + properties.getRequestType();
 
-            // 2️⃣ Ký HMAC SHA256
             String signature = hmacSHA256(rawSignature, properties.getSecretKey());
             raw.put("signature", signature);
 
-            // 3️⃣ Call MoMo API
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -108,9 +102,7 @@ public class MoMoGateway implements PaymentGateway {
         }
     }
 
-    /**
-     * MoMo KHÔNG có capture – bỏ qua
-     */
+
     @Override
     public void capturePayment(String transactionCode) {
         // NO-OP (MoMo dùng webhook)
@@ -119,13 +111,13 @@ public class MoMoGateway implements PaymentGateway {
     @Override
     public PaymentWebhookResult parseWebhook(Map<String, Object> payload) {
 
-        // 1️⃣ Lấy signature từ payload
+
         String momoSignature = (String) payload.get("signature");
         if (momoSignature == null) {
             throw new PaymentException("Missing MoMo signature");
         }
 
-        // 2️⃣ Build rawSignature THEO ĐÚNG SPEC MOMO
+
         String rawSignature =
                 "accessKey=" + properties.getAccessKey()
                         + "&amount=" + payload.get("amount")

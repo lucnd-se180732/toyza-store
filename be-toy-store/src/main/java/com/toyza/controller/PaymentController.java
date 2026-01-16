@@ -44,9 +44,7 @@ public class PaymentController {
         return "Payment cancelled";
     }
 
-    /**
-     * WEBHOOK – PayPal gọi server-to-server
-     */
+
     @PostMapping("/paypal/webhook")
     public void paypalWebhook(
             @RequestBody Map<String, Object> payload

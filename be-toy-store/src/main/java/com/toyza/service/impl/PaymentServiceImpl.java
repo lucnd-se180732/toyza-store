@@ -44,7 +44,6 @@ public class PaymentServiceImpl implements PaymentService {
         String transactionCode = UUID.randomUUID().toString();
         Order order = validateOrder(orderId, userId);
 
-        // idempotency: 1 order + 1 provider
         paymentRepository.findByOrderAndPaymentProvider(order, provider)
                 .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
                 .ifPresent(p -> {

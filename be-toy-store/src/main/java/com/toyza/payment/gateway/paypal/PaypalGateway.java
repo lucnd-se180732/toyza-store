@@ -30,9 +30,7 @@ public class PaypalGateway implements PaymentGateway {
         return PaymentProvider.PAYPAL;
     }
 
-    /**
-     * CREATE PAYMENT → trả approval_url cho FE
-     */
+   // CREATE PAYMENT
     @Override
     public PaymentGatewayResponse createPayment(
             PaymentGatewayRequest request
@@ -86,9 +84,8 @@ public class PaypalGateway implements PaymentGateway {
         }
     }
 
-    /**
-     * CAPTURE PAYMENT – khi PayPal redirect return-url
-     */
+
+    // CAPTURE PAYMENT
     @Override
     public void capturePayment(String transactionCode) {
         try {
