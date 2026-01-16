@@ -27,6 +27,9 @@ public class Payment {
     @Column(unique = true, nullable = false)
     private String transactionCode;
 
+    @Column(name = "provider_transaction_id")
+    private String providerTransactionId;
+
     @Column(nullable = false)
     private BigDecimal amount;
 

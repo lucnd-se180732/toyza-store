@@ -1,5 +1,6 @@
 package com.toyza.entity;
 
+import com.toyza.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,11 +28,12 @@ public class Order {
 
     private LocalDateTime orderDate;
 
-    private String status;
-
     private Integer totalQuantity;
 
     private BigDecimal totalPrice;
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_voucher")
@@ -39,8 +41,30 @@ public class Order {
 
 
 
+    public void markPaid() {
+        if (this.status == OrderStatus.PAID) {
+            return;
+        }
+        if (this.status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Cancelled order cannot be paid");
+        }
+        this.status = OrderStatus.PAID;
+    }
 
+    public void markPaymentFailed() {
+        if (this.status == OrderStatus.PAID) {
+            throw new IllegalStateException("Cannot fail a paid order");
+        }
+        if (this.status == OrderStatus.CANCELLED) {
+            return;
+        }
+        this.status = OrderStatus.PAYMENT_FAILED;
+    }
 
+    @PrePersist
+    public void prePersist() {
+        this.orderDate = LocalDateTime.now();
+    }
 
 
 
