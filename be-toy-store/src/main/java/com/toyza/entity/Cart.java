@@ -18,18 +18,16 @@ import java.util.UUID;
 public class Cart {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Enumerated(EnumType.STRING)
     private CartStatus status;
 
-    @OneToOne()
+    @OneToOne(fetch = FetchType.LAZY)
     @MapsId
     private User user;
 
-    @OneToMany
-    @JoinColumn(name = "id_order_item")
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderItem> orderItem;
 
 
