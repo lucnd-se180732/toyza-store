@@ -57,7 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
                         PaymentGatewayRequest.builder()
                                 .transactionCode(transactionCode)
                                 .orderId(orderId)
-                                .amount(order.getTotalPrice())
+                                .amount(order.getFinalAmount())
                                 .returnUrl(payPalProperties.getReturnUrl())
                                 .cancelUrl(payPalProperties.getCancelUrl())
                                 .build()
@@ -66,7 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = Payment.builder()
                 .order(order)
                 .user(order.getUser())
-                .amount(order.getTotalPrice())
+                .amount(order.getFinalAmount())
                 .paymentMethod(PaymentMethod.ONLINE)
                 .paymentProvider(provider)
                 .transactionCode(transactionCode)
@@ -135,7 +135,7 @@ public class PaymentServiceImpl implements PaymentService {
             payment.getOrder().markPaid();
         } else {
             payment.setStatus(PaymentStatus.FAILED);
-            payment.getOrder().markPaymentFailed();
+            payment.getOrder().markPendingPayment();
         }
 
         paymentRepository.save(payment);

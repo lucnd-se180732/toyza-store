@@ -17,16 +17,19 @@ public class OrderItem {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID orderId;
+    private UUID id;
 
+    private UUID toyId;
+
+    private String toyName;
 
     private Integer quantity;
 
     private BigDecimal totalPrice;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_toy")
-    private Toys toys;
+    @JoinColumn(name = "id_cart")
+    private Cart cart;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_order")

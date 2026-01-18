@@ -1,19 +1,35 @@
 package com.toyza.dto.response;
 
-import com.toyza.dto.request.OrderItemRequest;
+import com.toyza.enums.OrderStatus;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Getter
+@Setter
+@Builder
 public class OrderResponse {
 
-    private UUID id;
+    private UUID orderId;
+    private OrderStatus status;
 
-    private BigDecimal totalAmount;
+    private Integer totalQuantity;
 
-    private String status;
+    private BigDecimal subtotalAmount;
+    private BigDecimal discountAmount;
+    private BigDecimal shippingFee;
+    private BigDecimal finalAmount;
 
-    private List<OrderItemRequest> items;
+    private String voucherCode;
+    private BigDecimal voucherDiscountAmount;
+
+    private LocalDateTime orderDate;
+
+    private List<OrderItemResponse> items;
 
 }

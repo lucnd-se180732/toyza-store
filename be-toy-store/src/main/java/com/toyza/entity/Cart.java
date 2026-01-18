@@ -28,8 +28,9 @@ public class Cart {
     @MapsId
     private User user;
 
-    @OneToMany
-    @JoinColumn(name = "id_order_item")
+//    @OneToMany
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
+//    @JoinColumn(name = "id_order_item")
     private Set<OrderItem> orderItem;
 
 
