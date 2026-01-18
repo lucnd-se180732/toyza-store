@@ -49,6 +49,9 @@ public class User {
 
     private Privilege privilege;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private Cart cart;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_voucher",

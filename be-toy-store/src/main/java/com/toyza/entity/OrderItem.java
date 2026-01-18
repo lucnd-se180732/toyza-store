@@ -1,5 +1,6 @@
 package com.toyza.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -27,8 +28,9 @@ public class OrderItem {
 
     private BigDecimal totalPrice;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cart")
+    @JoinColumn(name = "id_cart", nullable = false)
     private Cart cart;
 
     @ManyToOne(fetch = FetchType.LAZY)
