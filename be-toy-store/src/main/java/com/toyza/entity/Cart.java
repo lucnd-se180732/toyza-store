@@ -18,6 +18,7 @@ import java.util.UUID;
 public class Cart {
 
     @Id
+    @Column(name = "id")
     private UUID id;
 
     @Enumerated(EnumType.STRING)
@@ -25,6 +26,7 @@ public class Cart {
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
+    @JoinColumn(name = "user_id")
     private User user;
 
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)

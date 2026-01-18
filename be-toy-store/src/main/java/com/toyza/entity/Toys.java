@@ -1,9 +1,11 @@
 package com.toyza.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -37,9 +39,8 @@ public class Toys {
     @JoinColumn(name = "id_category")
     private Category category;
 
-
-
-
-
+    @JsonIgnore
+    @ManyToMany(mappedBy = "toys")
+    private Set<WishList> wishLists;
 
 }

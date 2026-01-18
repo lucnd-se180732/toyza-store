@@ -47,12 +47,13 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    private Privilege privilege;
-
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Cart cart;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private WishList wishList;
+
+    @ManyToMany
     @JoinTable(
             name = "user_voucher",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -60,4 +61,6 @@ public class User {
     )
     private Set<Voucher> vouchers;
 
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<Order> orders;
 }

@@ -1,10 +1,12 @@
 package com.toyza.entity;
 
+import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -27,7 +29,7 @@ public class Order {
 
     private LocalDateTime orderDate;
 
-    private String status;
+    private Status status;
 
     private Integer totalQuantity;
 
@@ -37,11 +39,8 @@ public class Order {
     @JoinColumn(name = "id_voucher")
     private Voucher voucher;
 
-
-
-
-
-
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<OrderItem> orderItems;
 
 
 }

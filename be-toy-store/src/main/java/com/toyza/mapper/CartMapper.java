@@ -16,23 +16,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {OrderItemMapper.class})
 public interface CartMapper {
 
     @Mapping(source = "user.id", target = "userId")
     @Mapping(source = "orderItem", target = "orderItem")
     CartResponseDTO toResponse(Cart cart);
-
-    @Named("mapOrderItemsToIds")
-    default Set<UUID> mapOrderItemsToIds(Set<OrderItem> orderItems) {
-        if (orderItems == null || orderItems.isEmpty()) {
-            return Set.of();
-        }
-        return orderItems.stream()
-                .filter(item -> item != null && item.getOrderId() != null)
-                .map(OrderItem::getOrderId)
-                .collect(Collectors.toSet());
-    }
 
     default Page<CartResponseDTO> toResponsePage(Page<Cart> entitiesPage) {
         List<CartResponseDTO> responses = entitiesPage.getContent()
