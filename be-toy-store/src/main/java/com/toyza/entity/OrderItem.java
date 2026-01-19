@@ -20,18 +20,12 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+
     private UUID toyId;
-
     private String toyName;
-
     private Integer quantity;
-
+    private BigDecimal unitPrice;
     private BigDecimal totalPrice;
-
-    @JsonIgnore
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cart", nullable = false)
-    private Cart cart;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_order")

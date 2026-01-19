@@ -47,6 +47,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    @Enumerated(EnumType.STRING)
     private Privilege privilege;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)

@@ -15,6 +15,6 @@ public class CartResponseDTO {
     private UUID id;
     private CartStatus status;
     private UUID userId;
-    private Set<OrderItemResponseDTO> orderItem;
+    private Set<CartItemResponseDTO> items;
 
 }

@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 public interface CartMapper {
 
     @Mapping(source = "user.id", target = "userId")
-    @Mapping(source = "orderItem", target = "orderItem")
+    @Mapping(source = "items", target = "items")
     CartResponseDTO toResponse(Cart cart);
 
     @Named("mapOrderItemsToIds")
@@ -29,8 +29,8 @@ public interface CartMapper {
             return Set.of();
         }
         return orderItems.stream()
-                .filter(item -> item != null && item.getOrderId() != null)
-                .map(OrderItem::getOrderId)
+                .filter(item -> item != null && item.getId() != null)
+                .map(OrderItem::getId)
                 .collect(Collectors.toSet());
     }
 

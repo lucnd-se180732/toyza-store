@@ -10,6 +10,10 @@ spring:
     show-sql: true
     hibernate:
       ddl-auto: create-drop
+    properties:
+        hibernate:
+          dialect: org.hibernate.dialect.SQLServerDialect
+          default_schema: dbo
     open-in-view: false
 
 paypal:

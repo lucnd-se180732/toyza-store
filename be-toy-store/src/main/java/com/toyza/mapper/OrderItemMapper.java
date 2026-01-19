@@ -1,6 +1,6 @@
 package com.toyza.mapper;
 
-import com.toyza.dto.response.OrderItemResponseDTO;
+import com.toyza.dto.response.CartItemResponseDTO;
 import com.toyza.entity.OrderItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,12 +11,12 @@ import java.util.Set;
 @Mapper(componentModel = "spring")
 public interface OrderItemMapper {
 
-    @Mapping(target = "id", source = "orderId")
-    @Mapping(target = "toyId", source = "toys.id")
-    @Mapping(target = "toyName", source = "toys.name")
-    OrderItemResponseDTO toOrderItemResponseDTO(OrderItem orderItem);
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "toyId", source = "toyId")
+    @Mapping(target = "toyName", source = "toyName")
+    CartItemResponseDTO toOrderItemResponseDTO(OrderItem orderItem);
 
-    List<OrderItemResponseDTO> toOrderItemResponseDTOList(List<OrderItem> orderItems);
+    List<CartItemResponseDTO> toOrderItemResponseDTOList(List<OrderItem> orderItems);
 
-    Set<OrderItemResponseDTO> toOrderItemResponseDTOSet(Set<OrderItem> orderItems);
+    Set<CartItemResponseDTO> toOrderItemResponseDTOSet(Set<OrderItem> orderItems);
 }

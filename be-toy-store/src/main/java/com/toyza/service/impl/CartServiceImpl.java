@@ -22,7 +22,7 @@ public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final UserRepository userRepository;
-    private final OrderItemRepository orderItemRepository;
+    private final CartItemRepository cartItemRepository;
     private final ToysRepository toysRepository;
     private final CartMapper cartMapper;
 
@@ -53,33 +53,27 @@ public class CartServiceImpl implements CartService {
 
         Toys toy = toysRepository.findById(request.getToyId())
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Toy not found with id: " + request.getToyId()));
+                        new ResourceNotFoundException(
+                                "Toy not found with id: " + request.getToyId()));
 
-        // 🔒 Tìm item đã tồn tại trong CART
-        OrderItem existingItem = cart.getOrderItem().stream()
-                .filter(item -> item.getToys().getId().equals(toy.getId()))
+        //  Tìm CartItem đã tồn tại
+        CartItem existingItem = cart.getItems().stream()
+                .filter(item -> item.getToyId().equals(request.getToyId()))
                 .findFirst()
                 .orElse(null);
 
         if (existingItem != null) {
-            int newQty = existingItem.getQuantity() + request.getQuantity();
-            existingItem.setQuantity(newQty);
-            existingItem.setTotalPrice(
-                    toy.getPrice().multiply(BigDecimal.valueOf(newQty))
+            existingItem.setQuantity(
+                    existingItem.getQuantity() + request.getQuantity()
             );
-            orderItemRepository.save(existingItem);
         } else {
-            OrderItem orderItem = OrderItem.builder()
-                    .toys(toy)
-                    .quantity(request.getQuantity())
-                    .totalPrice(
-                            toy.getPrice().multiply(BigDecimal.valueOf(request.getQuantity()))
-                    )
+            CartItem cartItem = CartItem.builder()
                     .cart(cart)
+                    .toyId(toy.getId())
+                    .quantity(request.getQuantity())
                     .build();
 
-            orderItemRepository.save(orderItem);
-            cart.getOrderItem().add(orderItem);
+            cart.getItems().add(cartItem);
         }
 
         cartRepository.save(cart);
@@ -90,23 +84,22 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public CartResponseDTO removeFromCart(UUID userId, UUID orderItemId) {
+    public CartResponseDTO removeFromCart(UUID userId, UUID cartItemId) {
 
         Cart cart = getOrCreateCartEntity(userId);
 
-        OrderItem orderItem = orderItemRepository.findById(orderItemId)
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("OrderItem not found with id: " + orderItemId));
+                        new ResourceNotFoundException(
+                                "CartItem not found with id: " + cartItemId));
 
-        boolean belongsToCart = cart.getOrderItem().stream()
-                .anyMatch(item -> item.getOrderId().equals(orderItemId));
-
-        if (!belongsToCart) {
-            throw new IllegalStateException("OrderItem does not belong to this cart");
+        // Check ownership
+        if (!cartItem.getCart().getId().equals(cart.getId())) {
+            throw new IllegalStateException("CartItem does not belong to this cart");
         }
 
-        cart.getOrderItem().removeIf(item -> item.getOrderId().equals(orderItemId));
-        orderItemRepository.delete(orderItem);
+        // Remove (orphanRemoval = true → auto delete)
+        cart.getItems().remove(cartItem);
 
         cartRepository.save(cart);
         return cartMapper.toResponse(cart);
@@ -116,7 +109,7 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public CartResponseDTO updateCartItemQuantity(UUID userId, UUID orderItemId, Integer quantity) {
+    public CartResponseDTO updateCartItemQuantity(UUID userId, UUID cartItemId, Integer quantity) {
 
         if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
@@ -124,18 +117,20 @@ public class CartServiceImpl implements CartService {
 
         Cart cart = getOrCreateCartEntity(userId);
 
-        OrderItem orderItem = cart.getOrderItem().stream()
-                .filter(item -> item.getOrderId().equals(orderItemId))
-                .findFirst()
+
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("OrderItem not found in cart"));
+                        new ResourceNotFoundException(
+                                "CartItem not found with id: " + cartItemId
+                        ));
+        // Check ownership
+        if (!cartItem.getCart().getId().equals(cart.getId())) {
+            throw new IllegalStateException("CartItem does not belong to this cart");
+        }
 
-        orderItem.setQuantity(quantity);
-        orderItem.setTotalPrice(
-                orderItem.getToys().getPrice().multiply(BigDecimal.valueOf(quantity))
-        );
+        cartItem.setQuantity(quantity);
 
-        orderItemRepository.save(orderItem);
+        cartRepository.save(cart);
         return cartMapper.toResponse(cart);
     }
 
@@ -146,9 +141,12 @@ public class CartServiceImpl implements CartService {
     public CartResponseDTO updateCartStatus(UUID userId, CartStatus status) {
 
         Cart cart = getOrCreateCartEntity(userId);
+        if (cart.getStatus() == CartStatus.CHECKOUT) {
+            throw new IllegalStateException("Cannot change status of checked out cart");
+        }
         cart.setStatus(status);
 
-        cartRepository.save(cart);
+//        cartRepository.save(cart);
         return cartMapper.toResponse(cart);
     }
 
@@ -161,13 +159,14 @@ public class CartServiceImpl implements CartService {
 
                     User user = userRepository.findById(userId)
                             .orElseThrow(() ->
-                                    new ResourceNotFoundException("User not found with id: " + userId));
+                                    new ResourceNotFoundException(
+                                            "User not found with id: " + userId));
 
                     Cart cart = Cart.builder()
-                            .id(user.getId()) // shared PK (theo design của bạn)
+                            .id(user.getId())
                             .user(user)
                             .status(CartStatus.ACTIVE)
-                            .orderItem(new HashSet<>())
+                            .items(new HashSet<>())
                             .build();
 
                     return cartRepository.save(cart);
@@ -176,33 +175,29 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public CartResponseDTO decreaseCartItem(UUID userId, UUID orderItemId) {
+    public CartResponseDTO decreaseCartItem(UUID userId, UUID cartItemId) {
 
-        Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Cart not found for user: " + userId));
+        Cart cart = getOrCreateCartEntity(userId);
 
-        OrderItem item = orderItemRepository.findById(orderItemId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "OrderItem not found: " + orderItemId));
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "CartItem not found: " + cartItemId
+                        ));
 
-        if (!cart.getOrderItem().contains(item)) {
-            throw new IllegalStateException("OrderItem does not belong to this cart");
+        //  Ownership check
+        if (!cartItem.getCart().getId().equals(cart.getId())) {
+            throw new IllegalStateException("CartItem does not belong to this cart");
         }
 
-        if (item.getQuantity() > 1) {
-            int newQty = item.getQuantity() - 1;
-            item.setQuantity(newQty);
-            item.setTotalPrice(
-                    item.getToys().getPrice()
-                            .multiply(BigDecimal.valueOf(newQty))
-            );
-            orderItemRepository.save(item);
+        // Decrease quantity OR remove
+        if (cartItem.getQuantity() > 1) {
+            cartItem.setQuantity(cartItem.getQuantity() - 1);
         } else {
-            cart.getOrderItem().remove(item);
-            orderItemRepository.delete(item);
+            cart.getItems().remove(cartItem); // orphanRemoval = true
         }
 
+        cartRepository.save(cart);
         return cartMapper.toResponse(cart);
     }
 

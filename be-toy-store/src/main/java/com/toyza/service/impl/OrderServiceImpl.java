@@ -3,19 +3,18 @@ package com.toyza.service.impl;
 import com.toyza.dto.request.OrderRequest;
 import com.toyza.dto.response.OrderItemResponse;
 import com.toyza.dto.response.OrderResponse;
-import com.toyza.entity.Cart;
-import com.toyza.entity.Order;
-import com.toyza.entity.OrderItem;
-import com.toyza.entity.Voucher;
+import com.toyza.entity.*;
 import com.toyza.enums.OrderStatus;
 import com.toyza.enums.Status;
 import com.toyza.enums.VoucherType;
 import com.toyza.repository.CartRepository;
 import com.toyza.repository.OrderRepository;
+import com.toyza.repository.ToysRepository;
 import com.toyza.repository.VoucherRepository;
 import com.toyza.service.interfacces.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -31,68 +30,91 @@ public class OrderServiceImpl implements OrderService {
     private final CartRepository cartRepository;
     private final VoucherRepository voucherRepository;
     private final OrderRepository orderRepository;
+    private final ToysRepository toysRepository;
 
     @Override
+    @Transactional
     public OrderResponse createOrder(OrderRequest request, UUID userId) {
-        // 1️⃣ Load cart + lock
+        // Load cart + lock
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
                 .orElseThrow(() -> new IllegalStateException("Cart not found"));
 
-        if (cart.getOrderItem().isEmpty()) {
+        if (cart.getItems().isEmpty()) {
             throw new IllegalStateException("Cart is empty");
         }
 
-        // 2️⃣ Tính subtotal + quantity từ OrderItem trong cart
-        BigDecimal subtotal = BigDecimal.ZERO;
-        int totalQuantity = 0;
-
-        for (OrderItem item : cart.getOrderItem()) {
-            subtotal = subtotal.add(item.getTotalPrice());
-            totalQuantity += item.getQuantity();
-        }
-
-        // 3️⃣ Tạo Order
         Order order = Order.builder()
                 .user(cart.getUser())
-                .totalQuantity(totalQuantity)
-                .subtotalAmount(subtotal)
+                .totalQuantity(0)
+                .subtotalAmount(BigDecimal.ZERO)
                 .discountAmount(BigDecimal.ZERO)
                 .shippingFee(BigDecimal.ZERO)
-                .finalAmount(subtotal)
+                .finalAmount(BigDecimal.ZERO)
                 .recipientName(request.getRecipientName())
                 .phoneNumber(request.getPhoneNumber())
                 .address(request.getAddress())
                 .status(OrderStatus.CREATED)
                 .build();
 
-        // Chuyển OrderItem từ Cart → Order
-        for (OrderItem item : cart.getOrderItem()) {
-            item.setCart(null);
-            item.setOrder(order);
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+        int totalQuantity = 0;
+
+        // Snapshot CartItem → OrderItem
+        for (CartItem cartItem : cart.getItems()) {
+
+            Toys toy = toysRepository.findById(cartItem.getToyId())
+                    .orElseThrow(() ->
+                            new IllegalStateException(
+                                    "Toy not found: " + cartItem.getToyId()
+                            ));
+
+            BigDecimal unitPrice = toy.getPrice();
+            BigDecimal totalPrice =
+                    unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
+
+            OrderItem orderItem = OrderItem.builder()
+                    .order(order)
+                    .toyId(toy.getId())
+                    .toyName(toy.getName())
+                    .quantity(cartItem.getQuantity())
+                    .unitPrice(unitPrice)
+                    .totalPrice(totalPrice)
+                    .build();
+
+            orderItems.add(orderItem);
+
+            subtotal = subtotal.add(totalPrice);
+            totalQuantity += cartItem.getQuantity();
         }
 
-        order.setOrderItems(new ArrayList<>(cart.getOrderItem()));
-        cart.getOrderItem().clear(); // orphanRemoval sẽ xóa relation cart_id
+        order.setOrderItems(orderItems);
+        order.setSubtotalAmount(subtotal);
+        order.setTotalQuantity(totalQuantity);
 
         // Apply voucher (optional)
         if (request.getVoucherCode() != null) {
             applyVoucher(order, request.getVoucherCode());
         }
 
-        // Final amount
+        //  Final amount
         order.setFinalAmount(
                 order.getSubtotalAmount()
                         .subtract(order.getDiscountAmount())
                         .add(order.getShippingFee())
         );
 
-        //  Chuyển trạng thái
+        //  Change state (business only)
         order.markPendingPayment();
 
-        //  Persist order
+        // Persist order
         Order savedOrder = orderRepository.save(order);
 
-        //  Trả response
+        //Clear cart
+        cart.getItems().clear(); // orphanRemoval = true
+
+        // Return response
         return mapToResponse(savedOrder);
     }
 

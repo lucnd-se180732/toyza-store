@@ -10,6 +10,6 @@ import java.util.UUID;
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, UUID> {
 
-    Optional<OrderItem> findByOrderIdAndToysId(UUID orderId, UUID toysId);
+    Optional<OrderItem> findByOrderIdAndToyId(UUID orderId, UUID toysId);
 
 }

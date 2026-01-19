@@ -10,12 +10,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class OrderItemResponseDTO {
+public class CartItemResponseDTO {
 
     private UUID id;
     private UUID toyId;
     private String toyName;
     private Integer quantity;
-    private BigDecimal totalPrice;
 
 }
