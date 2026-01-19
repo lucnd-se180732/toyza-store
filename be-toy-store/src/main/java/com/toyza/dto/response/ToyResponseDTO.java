@@ -1,4 +1,4 @@
-package com.toyza.dto.request;
+package com.toyza.dto.response;
 
 import com.toyza.enums.Status;
 import lombok.*;

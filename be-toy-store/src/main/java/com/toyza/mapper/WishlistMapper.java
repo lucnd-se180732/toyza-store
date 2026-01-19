@@ -1,6 +1,6 @@
 package com.toyza.mapper;
 
-import com.toyza.dto.request.ToyResponseDTO;
+import com.toyza.dto.response.ToyResponseDTO;
 import com.toyza.dto.response.WishlistResponseDTO;
 import com.toyza.entity.WishList;
 import org.mapstruct.*;

@@ -1,6 +1,6 @@
 package com.toyza.dto.response;
 
-import com.toyza.dto.request.ToyResponseDTO;
+import com.toyza.dto.response.ToyResponseDTO;
 import lombok.*;
 
 import java.util.Set;
