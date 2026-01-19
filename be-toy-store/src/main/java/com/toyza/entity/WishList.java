@@ -1,37 +1,33 @@
 package com.toyza.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.Set;
 import java.util.UUID;
-
-@Getter
-@Setter
 @Entity
 @Table(name = "wishlist")
-@AllArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class WishList {
 
     @Id
-    @Column(name = "id", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @MapsId
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "wishlist_toys",
             joinColumns = @JoinColumn(name = "id_wishlist"),
             inverseJoinColumns = @JoinColumn(name = "id_toys")
     )
     private Set<Toys> toys;
-
-
-
 }

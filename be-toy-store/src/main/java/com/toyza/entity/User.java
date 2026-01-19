@@ -53,7 +53,10 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Cart cart;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private WishList wishList;
+
+    @ManyToMany
     @JoinTable(
             name = "user_voucher",
             joinColumns = @JoinColumn(name = "user_id"),
