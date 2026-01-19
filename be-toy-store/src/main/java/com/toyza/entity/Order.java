@@ -50,10 +50,6 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "id_voucher")
-//    private Voucher voucher;
-
     private String voucherCode;
     private BigDecimal voucherDiscountAmount;
     private VoucherType voucherType;

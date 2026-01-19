@@ -1,5 +1,6 @@
 package com.toyza.service.impl;
 
+import com.toyza.dto.request.BuyNowRequest;
 import com.toyza.dto.request.OrderRequest;
 import com.toyza.dto.response.OrderItemResponse;
 import com.toyza.dto.response.OrderResponse;
@@ -7,11 +8,9 @@ import com.toyza.entity.*;
 import com.toyza.enums.OrderStatus;
 import com.toyza.enums.Status;
 import com.toyza.enums.VoucherType;
-import com.toyza.repository.CartRepository;
-import com.toyza.repository.OrderRepository;
-import com.toyza.repository.ToysRepository;
-import com.toyza.repository.VoucherRepository;
-import com.toyza.service.interfacces.OrderService;
+import com.toyza.exception.ResourceNotFoundException;
+import com.toyza.repository.*;
+import com.toyza.service.interfaces.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,20 +29,139 @@ public class OrderServiceImpl implements OrderService {
     private final VoucherRepository voucherRepository;
     private final OrderRepository orderRepository;
     private final ToysRepository toysRepository;
+    private final UserRepository userRepository;
+
 
     @Override
     @Transactional
     public OrderResponse createOrder(OrderRequest request, UUID userId) {
-        // Load cart + lock
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
                 .orElseThrow(() -> new IllegalStateException("Cart not found"));
 
-        if (cart.getItems().isEmpty()) {
-            throw new IllegalStateException("Cart is empty");
+        Order order = createOrderInternal(
+                cart.getUser(),
+                new ArrayList<>(cart.getItems()),
+                request
+        );
+
+        Order savedOrder = orderRepository.save(order);
+        cart.getItems().clear();
+
+        return mapToResponse(savedOrder);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderById(UUID orderId, UUID userId) {
+
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() ->
+                        new IllegalStateException("Order not found or access denied"));
+
+        return mapToResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrdersByUser(UUID userId) {
+
+        return orderRepository.findByUserIdOrderByOrderDateDesc(userId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+
+    @Override
+    @Transactional
+    public OrderResponse createOrderFromSelectedItems(OrderRequest request, UUID userId) {
+        Cart cart = cartRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalStateException("Cart not found"));
+
+        List<CartItem> selectedItems = cart.getItems().stream()
+                .filter(i -> request.getCartItemIds().contains(i.getId()))
+                .toList();
+
+        Order order = createOrderInternal(
+                cart.getUser(),
+                selectedItems,
+                request
+        );
+
+        Order savedOrder = orderRepository.save(order);
+
+        cart.getItems().removeIf(
+                i -> request.getCartItemIds().contains(i.getId())
+        );
+
+        return mapToResponse(savedOrder);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse buyNow(UUID userId, BuyNowRequest request) {
+
+        if (request.getQuantity() == null || request.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
         }
 
+        // Load user
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+
+        // Validate toy tồn tại
+        Toys toy = toysRepository.findById(request.getToyId())
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Toy not found: " + request.getToyId()
+                        ));
+
+        // Pseudo CartItem (KHÔNG persist)
+        CartItem pseudoItem = CartItem.builder()
+                .toyId(toy.getId())
+                .quantity(request.getQuantity())
+                .build();
+
+        // Convert BuyNowRequest → OrderRequest
+        OrderRequest orderRequest = new OrderRequest();
+        orderRequest.setRecipientName(request.getRecipientName());
+        orderRequest.setPhoneNumber(request.getPhoneNumber());
+        orderRequest.setAddress(request.getAddress());
+        orderRequest.setVoucherCode(request.getVoucherCode());
+
+        // Reuse core logic
+        Order order = createOrderInternal(
+                user,
+                List.of(pseudoItem),
+                orderRequest
+        );
+
+        Order savedOrder = orderRepository.save(order);
+        return mapToResponse(savedOrder);
+    }
+
+
+    private Order createOrderInternal(
+            User user,
+            List<CartItem> cartItems,
+            OrderRequest request
+    ) {
+        if (cartItems.isEmpty()) {
+            throw new IllegalStateException("No cart items to checkout");
+        }
+
+        // Load toys
+        Set<UUID> toyIds = cartItems.stream()
+                .map(CartItem::getToyId)
+                .collect(Collectors.toSet());
+
+        Map<UUID, Toys> toyMap =
+                toysRepository.findAllById(toyIds).stream()
+                        .collect(Collectors.toMap(Toys::getId, t -> t));
+
         Order order = Order.builder()
-                .user(cart.getUser())
+                .user(user)
                 .totalQuantity(0)
                 .subtotalAmount(BigDecimal.ZERO)
                 .discountAmount(BigDecimal.ZERO)
@@ -61,18 +178,17 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal subtotal = BigDecimal.ZERO;
         int totalQuantity = 0;
 
-        // Snapshot CartItem → OrderItem
-        for (CartItem cartItem : cart.getItems()) {
+        for (CartItem cartItem : cartItems) {
 
-            Toys toy = toysRepository.findById(cartItem.getToyId())
-                    .orElseThrow(() ->
-                            new IllegalStateException(
-                                    "Toy not found: " + cartItem.getToyId()
-                            ));
+            Toys toy = toyMap.get(cartItem.getToyId());
+            if (toy == null) {
+                throw new IllegalStateException("Toy not found: " + cartItem.getToyId());
+            }
 
             BigDecimal unitPrice = toy.getPrice();
-            BigDecimal totalPrice =
-                    unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
+            BigDecimal totalPrice = unitPrice
+                    .multiply(BigDecimal.valueOf(cartItem.getQuantity()))
+                    .setScale(0, RoundingMode.DOWN);
 
             OrderItem orderItem = OrderItem.builder()
                     .order(order)
@@ -93,40 +209,21 @@ public class OrderServiceImpl implements OrderService {
         order.setSubtotalAmount(subtotal);
         order.setTotalQuantity(totalQuantity);
 
-        // Apply voucher (optional)
+        // Voucher
         if (request.getVoucherCode() != null) {
             applyVoucher(order, request.getVoucherCode());
         }
 
-        //  Final amount
         order.setFinalAmount(
                 order.getSubtotalAmount()
                         .subtract(order.getDiscountAmount())
                         .add(order.getShippingFee())
         );
 
-        //  Change state (business only)
         order.markPendingPayment();
-
-        // Persist order
-        Order savedOrder = orderRepository.save(order);
-
-        //Clear cart
-        cart.getItems().clear(); // orphanRemoval = true
-
-        // Return response
-        return mapToResponse(savedOrder);
+        return order;
     }
 
-    @Override
-    public OrderResponse getOrderById(UUID orderId, UUID userId) {
-        return null;
-    }
-
-    @Override
-    public List<OrderResponse> getOrdersByUser(UUID userId) {
-        return List.of();
-    }
 
 
     private void applyVoucher(Order order, String voucherCode) {

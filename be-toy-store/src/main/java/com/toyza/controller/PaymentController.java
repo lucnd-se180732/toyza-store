@@ -1,10 +1,9 @@
 package com.toyza.controller;
 
-import com.toyza.config.vnpay.VnPayChecksumUtil;
 import com.toyza.config.vnpay.VnPayProperties;
 import com.toyza.dto.response.PaymentResponse;
 import com.toyza.enums.PaymentProvider;
-import com.toyza.service.interfacces.PaymentService;
+import com.toyza.service.interfaces.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

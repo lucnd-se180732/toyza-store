@@ -15,7 +15,7 @@ import com.toyza.payment.gateway.PaymentGateway;
 import com.toyza.payment.gateway.PaymentGatewayFactory;
 import com.toyza.repository.OrderRepository;
 import com.toyza.repository.PaymentRepository;
-import com.toyza.service.interfacces.PaymentService;
+import com.toyza.service.interfaces.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

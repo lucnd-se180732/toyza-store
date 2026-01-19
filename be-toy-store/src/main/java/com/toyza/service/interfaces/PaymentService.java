@@ -1,4 +1,4 @@
-package com.toyza.service.interfacces;
+package com.toyza.service.interfaces;
 
 import com.toyza.dto.response.PaymentResponse;
 import com.toyza.enums.PaymentProvider;

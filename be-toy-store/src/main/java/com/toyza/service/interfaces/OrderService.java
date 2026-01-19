@@ -1,5 +1,6 @@
-package com.toyza.service.interfacces;
+package com.toyza.service.interfaces;
 
+import com.toyza.dto.request.BuyNowRequest;
 import com.toyza.dto.request.OrderRequest;
 import com.toyza.dto.response.OrderResponse;
 
@@ -13,5 +14,9 @@ public interface OrderService {
     OrderResponse getOrderById(UUID orderId, UUID userId);
 
     List<OrderResponse> getOrdersByUser(UUID userId);
+
+    OrderResponse createOrderFromSelectedItems(OrderRequest request, UUID userId);
+
+    OrderResponse buyNow(UUID userId, BuyNowRequest request);
 
 }
