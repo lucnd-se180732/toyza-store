@@ -1,20 +1,14 @@
-package com.toyza.DTO.Response;
+package com.toyza.dto.request;
 
-import com.toyza.enums.Provider;
 import com.toyza.enums.Role;
-import com.toyza.enums.Status;
 import lombok.*;
-
-import java.util.UUID;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class UserResponse {
-
-    private UUID id;
+public class UserCreateRequest {
 
     private String firstName;
     private String lastName;
@@ -22,10 +16,8 @@ public class UserResponse {
     private String address;
     private String email;
     private String phone;
+    private String password;
     private Role role;
-    private Status status;
-    private Provider provider;
     private boolean enabled;
     private boolean accountNonLocked;
-    private boolean profileCompleted;
 }

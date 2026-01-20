@@ -1,4 +1,4 @@
-package com.toyza.DTO.Request;
+package com.toyza.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
