@@ -9,7 +9,9 @@ import com.toyza.enums.PaymentProvider;
 import com.toyza.exception.PaymentException;
 import com.toyza.payment.gateway.PaymentGateway;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -19,6 +21,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -26,11 +29,15 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class MoMoGateway implements PaymentGateway {
 
     private final MoMoProperties properties;
 
     private final RestTemplate restTemplate;
+
+    @Autowired
+    private Environment environment;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -111,40 +118,47 @@ public class MoMoGateway implements PaymentGateway {
     @Override
     public PaymentWebhookResult parseWebhook(Map<String, Object> payload) {
 
+        boolean isDev = Arrays.asList(environment.getActiveProfiles())
+                .contains("dev");
 
         String momoSignature = (String) payload.get("signature");
-        if (momoSignature == null) {
-            throw new PaymentException("Missing MoMo signature");
+        if (!isDev) {
+            // ===== PROD MODE =====
+            if (momoSignature == null) {
+                throw new PaymentException("Missing MoMo signature");
+            }
+
+            String rawSignature =
+                    "accessKey=" + properties.getAccessKey()
+                            + "&amount=" + payload.get("amount")
+                            + "&extraData=" + payload.getOrDefault("extraData", "")
+                            + "&message=" + payload.get("message")
+                            + "&orderId=" + payload.get("orderId")
+                            + "&orderInfo=" + payload.get("orderInfo")
+                            + "&orderType=" + payload.get("orderType")
+                            + "&partnerCode=" + payload.get("partnerCode")
+                            + "&payType=" + payload.get("payType")
+                            + "&requestId=" + payload.get("requestId")
+                            + "&responseTime=" + payload.get("responseTime")
+                            + "&resultCode=" + payload.get("resultCode")
+                            + "&transId=" + payload.get("transId");
+
+            String expectedSignature =
+                    hmacSHA256(rawSignature, properties.getSecretKey());
+
+            if (!MessageDigest.isEqual(
+                    momoSignature.getBytes(StandardCharsets.UTF_8),
+                    expectedSignature.getBytes(StandardCharsets.UTF_8))) {
+                throw new PaymentException("Invalid MoMo signature");
+            }
+
+        } else {
+            // ===== DEV MODE =====
+            log.warn("DEV MODE: Skip MoMo signature verification");
         }
 
-
-        String rawSignature =
-                "accessKey=" + properties.getAccessKey()
-                        + "&amount=" + payload.get("amount")
-                        + "&extraData=" + payload.getOrDefault("extraData", "")
-                        + "&message=" + payload.get("message")
-                        + "&orderId=" + payload.get("orderId")
-                        + "&orderInfo=" + payload.get("orderInfo")
-                        + "&orderType=" + payload.get("orderType")
-                        + "&partnerCode=" + payload.get("partnerCode")
-                        + "&payType=" + payload.get("payType")
-                        + "&requestId=" + payload.get("requestId")
-                        + "&responseTime=" + payload.get("responseTime")
-                        + "&resultCode=" + payload.get("resultCode")
-                        + "&transId=" + payload.get("transId");
-
-
-        String expectedSignature =
-                hmacSHA256(rawSignature, properties.getSecretKey());
-
-        if (!MessageDigest.isEqual(
-                momoSignature.getBytes(StandardCharsets.UTF_8),
-                expectedSignature.getBytes(StandardCharsets.UTF_8))) {
-            throw new PaymentException("Invalid MoMo signature");
-        }
-
-
-        String transactionCode = (String) payload.get("orderId");
+        // ===== PARSE DATA =====
+        String transactionCode = payload.get("orderId").toString();
         int resultCode = Integer.parseInt(payload.get("resultCode").toString());
         BigDecimal amount = new BigDecimal(payload.get("amount").toString());
         String providerTxnId = payload.get("transId").toString();

@@ -12,5 +12,9 @@ import java.util.UUID;
 public interface ToysRepository extends JpaRepository<Toys, UUID> {
 
     List<Toys> findByCategory(Category category);
+
+    boolean existsBySku(String sku);
+
+    boolean existsBySkuAndIdNot(String sku, UUID id);
     
 }

@@ -1,8 +1,10 @@
 package com.toyza.mapper;
 
 import com.toyza.dto.request.AddToCartRequestDTO;
+import com.toyza.dto.response.CartItemResponseDTO;
 import com.toyza.dto.response.CartResponseDTO;
 import com.toyza.entity.Cart;
+import com.toyza.entity.CartItem;
 import com.toyza.entity.OrderItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -22,6 +24,10 @@ public interface CartMapper {
     @Mapping(source = "user.id", target = "userId")
     @Mapping(source = "items", target = "items")
     CartResponseDTO toResponse(Cart cart);
+
+    @Mapping(source = "toy.id", target = "toyId")
+    @Mapping(source = "toy.name", target = "toyName")
+    CartItemResponseDTO toItemResponse(CartItem item);
 
     @Named("mapOrderItemsToIds")
     default Set<UUID> mapOrderItemsToIds(Set<OrderItem> orderItems) {

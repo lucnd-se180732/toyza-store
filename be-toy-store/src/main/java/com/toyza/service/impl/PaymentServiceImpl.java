@@ -41,7 +41,7 @@ public class PaymentServiceImpl implements PaymentService {
             UUID userId
     ) {
 
-        String transactionCode = UUID.randomUUID().toString();
+        String transactionCode = orderId.toString();
         Order order = validateOrder(orderId, userId);
 
         paymentRepository.findByOrderAndPaymentProvider(order, provider)

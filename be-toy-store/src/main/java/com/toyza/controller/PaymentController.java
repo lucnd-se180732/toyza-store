@@ -5,6 +5,7 @@ import com.toyza.dto.response.PaymentResponse;
 import com.toyza.enums.PaymentProvider;
 import com.toyza.service.interfaces.PaymentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -64,10 +65,11 @@ public class PaymentController {
 
 
     @PostMapping("/momo/webhook")
-    public void momoWebhook(
+    public ResponseEntity<String> momoWebhook(
             @RequestBody Map<String, Object> payload
     ) {
         paymentService.handleWebhook(PaymentProvider.MOMO, payload);
+        return ResponseEntity.ok("Payment processing");
     }
 
     @PostMapping("/momo/cancel/{transactionCode}")

@@ -22,8 +22,10 @@ public class CartItem {
     @JoinColumn(name = "cart_id", nullable = false)
     private Cart cart;
 
-    @Column(nullable = false)
-    private UUID toyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "toy_id", nullable = false)
+    private Toys toy;
+
 
     private Integer quantity;
 }

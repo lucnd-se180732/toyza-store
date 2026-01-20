@@ -3,6 +3,7 @@ package com.toyza.service.impl;
 import java.util.List;
 import java.util.UUID;
 
+import com.toyza.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,11 @@ public class ToyServiceImpl implements ToyService {
     @Override
     @Transactional
     public ToyResponseDTO createToy(ToyRequestDTO toyRequestDTO) {
+
+        if (toysRepository.existsBySku(toyRequestDTO.getSku())) {
+            throw new BusinessException("SKU already exists");
+        }
+
         Toys toy = new Toys();
         toy.setName(toyRequestDTO.getName());
         toy.setDescription(toyRequestDTO.getDescription());
@@ -68,6 +74,11 @@ public class ToyServiceImpl implements ToyService {
         UUID id = UUID.fromString(toyId);
         Toys existing = toysRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Toy not found"));
+
+        if (toysRepository.existsBySkuAndIdNot(toyRequestDTO.getSku(), id)) {
+            throw new BusinessException("SKU already exists");
+        }
+
         existing.setName(toyRequestDTO.getName());
         existing.setDescription(toyRequestDTO.getDescription());
         existing.setPrice(toyRequestDTO.getPrice());

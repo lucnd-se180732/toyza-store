@@ -8,6 +8,7 @@ import com.toyza.entity.*;
 import com.toyza.enums.OrderStatus;
 import com.toyza.enums.Status;
 import com.toyza.enums.VoucherType;
+import com.toyza.exception.BusinessException;
 import com.toyza.exception.ResourceNotFoundException;
 import com.toyza.repository.*;
 import com.toyza.service.interfaces.OrderService;
@@ -36,7 +37,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponse createOrder(OrderRequest request, UUID userId) {
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new IllegalStateException("Cart not found"));
+                .orElseThrow(() -> new BusinessException("Cart not found"));
 
         Order order = createOrderInternal(
                 cart.getUser(),
@@ -76,7 +77,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponse createOrderFromSelectedItems(OrderRequest request, UUID userId) {
         Cart cart = cartRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new IllegalStateException("Cart not found"));
+                .orElseThrow(() -> new BusinessException("Cart not found"));
 
         List<CartItem> selectedItems = cart.getItems().stream()
                 .filter(i -> request.getCartItemIds().contains(i.getId()))
@@ -102,7 +103,7 @@ public class OrderServiceImpl implements OrderService {
     public OrderResponse buyNow(UUID userId, BuyNowRequest request) {
 
         if (request.getQuantity() == null || request.getQuantity() <= 0) {
-            throw new IllegalArgumentException("Quantity must be greater than 0");
+            throw new BusinessException("Quantity must be greater than 0");
         }
 
         // Load user
@@ -113,13 +114,13 @@ public class OrderServiceImpl implements OrderService {
         // Validate toy tồn tại
         Toys toy = toysRepository.findById(request.getToyId())
                 .orElseThrow(() ->
-                        new IllegalStateException(
+                        new BusinessException(
                                 "Toy not found: " + request.getToyId()
                         ));
 
         // Pseudo CartItem (KHÔNG persist)
         CartItem pseudoItem = CartItem.builder()
-                .toyId(toy.getId())
+                .toy(toy)
                 .quantity(request.getQuantity())
                 .build();
 
@@ -153,7 +154,7 @@ public class OrderServiceImpl implements OrderService {
 
         // Load toys
         Set<UUID> toyIds = cartItems.stream()
-                .map(CartItem::getToyId)
+                .map(i -> i.getToy().getId())
                 .collect(Collectors.toSet());
 
         Map<UUID, Toys> toyMap =
@@ -180,10 +181,7 @@ public class OrderServiceImpl implements OrderService {
 
         for (CartItem cartItem : cartItems) {
 
-            Toys toy = toyMap.get(cartItem.getToyId());
-            if (toy == null) {
-                throw new IllegalStateException("Toy not found: " + cartItem.getToyId());
-            }
+            Toys toy = cartItem.getToy();
 
             BigDecimal unitPrice = toy.getPrice();
             BigDecimal totalPrice = unitPrice

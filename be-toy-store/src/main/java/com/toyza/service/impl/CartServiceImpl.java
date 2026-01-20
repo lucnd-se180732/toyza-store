@@ -4,6 +4,7 @@ import com.toyza.dto.request.AddToCartRequestDTO;
 import com.toyza.dto.response.CartResponseDTO;
 import com.toyza.entity.*;
 import com.toyza.enums.CartStatus;
+import com.toyza.exception.BusinessException;
 import com.toyza.exception.ResourceNotFoundException;
 import com.toyza.mapper.CartMapper;
 import com.toyza.repository.*;
@@ -58,9 +59,10 @@ public class CartServiceImpl implements CartService {
 
         //  Tìm CartItem đã tồn tại
         CartItem existingItem = cart.getItems().stream()
-                .filter(item -> item.getToyId().equals(request.getToyId()))
+                .filter(item -> item.getToy().getId().equals(request.getToyId()))
                 .findFirst()
                 .orElse(null);
+
 
         if (existingItem != null) {
             existingItem.setQuantity(
@@ -69,7 +71,7 @@ public class CartServiceImpl implements CartService {
         } else {
             CartItem cartItem = CartItem.builder()
                     .cart(cart)
-                    .toyId(toy.getId())
+                    .toy(toy)
                     .quantity(request.getQuantity())
                     .build();
 
@@ -112,7 +114,7 @@ public class CartServiceImpl implements CartService {
     public CartResponseDTO updateCartItemQuantity(UUID userId, UUID cartItemId, Integer quantity) {
 
         if (quantity == null || quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be greater than 0");
+            throw new BusinessException("Quantity must be greater than 0");
         }
 
         Cart cart = getOrCreateCartEntity(userId);
@@ -142,7 +144,7 @@ public class CartServiceImpl implements CartService {
 
         Cart cart = getOrCreateCartEntity(userId);
         if (cart.getStatus() == CartStatus.CHECKOUT) {
-            throw new IllegalStateException("Cannot change status of checked out cart");
+            throw new BusinessException("Cannot change status of checked out cart");
         }
         cart.setStatus(status);
 
@@ -163,7 +165,6 @@ public class CartServiceImpl implements CartService {
                                             "User not found with id: " + userId));
 
                     Cart cart = Cart.builder()
-                            .id(user.getId())
                             .user(user)
                             .status(CartStatus.ACTIVE)
                             .items(new HashSet<>())
@@ -187,7 +188,7 @@ public class CartServiceImpl implements CartService {
 
         //  Ownership check
         if (!cartItem.getCart().getId().equals(cart.getId())) {
-            throw new IllegalStateException("CartItem does not belong to this cart");
+            throw new BusinessException("CartItem does not belong to this cart");
         }
 
         // Decrease quantity OR remove

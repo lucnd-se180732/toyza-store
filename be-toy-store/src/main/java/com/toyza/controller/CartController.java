@@ -19,58 +19,65 @@ public class CartController {
 
     private final CartService cartService;
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<CartResponseDTO> getOrCreateCart(@PathVariable UUID userId) {
-        CartResponseDTO cart = cartService.getOrCreateCart(userId);
-        return ResponseEntity.ok(cart);
+    @PostMapping("/me")
+    public ResponseEntity<CartResponseDTO> getOrCreateCart(
+            @RequestParam UUID userId
+    ) {
+        return ResponseEntity.ok(cartService.getOrCreateCart(userId));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CartResponseDTO> getCartById(@PathVariable UUID id) {
-        CartResponseDTO cart = cartService.getCartById(id);
-        return ResponseEntity.ok(cart);
+    @GetMapping("/{cartId}")
+    public ResponseEntity<CartResponseDTO> getCartById(@PathVariable UUID cartId) {
+        return ResponseEntity.ok(cartService.getCartById(cartId));
     }
 
-    @PostMapping("/user/{userId}/items")
-    public ResponseEntity<CartResponseDTO> addToCart(
-            @PathVariable UUID userId,
-            @Valid @RequestBody AddToCartRequestDTO request) {
-        CartResponseDTO cart = cartService.addToCart(userId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
-
+    @PostMapping("/me/items")
+    public ResponseEntity<CartResponseDTO> addItem(
+            @RequestParam UUID userId,
+            @Valid @RequestBody AddToCartRequestDTO request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(cartService.addToCart(userId, request));
     }
 
-    @DeleteMapping("/user/{userId}/items/{orderItemId}")
-    public ResponseEntity<CartResponseDTO> removeFromCart(
-            @PathVariable UUID userId,
-            @PathVariable UUID orderItemId) {
-        CartResponseDTO cart = cartService.removeFromCart(userId, orderItemId);
-        return ResponseEntity.ok(cart);
-    }
-
-    @PatchMapping("/user/{userId}/items/{orderItemId}/quantity")
-    public ResponseEntity<CartResponseDTO> updateCartItemQuantity(
-            @PathVariable UUID userId,
-            @PathVariable UUID orderItemId,
-            @RequestParam Integer quantity) {
-        CartResponseDTO cart = cartService.updateCartItemQuantity(userId, orderItemId, quantity);
-        return ResponseEntity.ok(cart);
-    }
-
-    @PatchMapping("/user/{userId}/status")
-    public ResponseEntity<CartResponseDTO> updateCartStatus(
-            @PathVariable UUID userId,
-            @RequestParam CartStatus status) {
-        CartResponseDTO cart = cartService.updateCartStatus(userId, status);
-        return ResponseEntity.ok(cart);
-    }
-    @PatchMapping("/{userId}/items/{orderItemId}/dec")
-    public ResponseEntity<CartResponseDTO> decrease(
-            @PathVariable UUID userId,
-            @PathVariable UUID orderItemId) {
-
+    @DeleteMapping("/me/items/{cartItemId}")
+    public ResponseEntity<CartResponseDTO> removeItem(
+            @RequestParam UUID userId,
+            @PathVariable UUID cartItemId
+    ) {
         return ResponseEntity.ok(
-                cartService.decreaseCartItem(userId, orderItemId)
+                cartService.removeFromCart(userId, cartItemId)
+        );
+    }
+
+    @PatchMapping("/me/items/{cartItemId}/quantity")
+    public ResponseEntity<CartResponseDTO> updateQuantity(
+            @RequestParam UUID userId,
+            @PathVariable UUID cartItemId,
+            @RequestParam Integer quantity
+    ) {
+        return ResponseEntity.ok(
+                cartService.updateCartItemQuantity(userId, cartItemId, quantity)
+        );
+    }
+
+    @PatchMapping("/me/items/{cartItemId}/decrease")
+    public ResponseEntity<CartResponseDTO> decreaseQuantity(
+            @RequestParam UUID userId,
+            @PathVariable UUID cartItemId
+    ) {
+        return ResponseEntity.ok(
+                cartService.decreaseCartItem(userId, cartItemId)
+        );
+    }
+
+    @PatchMapping("/me/status")
+    public ResponseEntity<CartResponseDTO> updateStatus(
+            @RequestParam UUID userId,
+            @RequestParam CartStatus status
+    ) {
+        return ResponseEntity.ok(
+                cartService.updateCartStatus(userId, status)
         );
     }
 
