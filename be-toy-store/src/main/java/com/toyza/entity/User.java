@@ -6,7 +6,6 @@ import com.toyza.enums.Role;
 import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,6 +29,7 @@ public class User {
 
     private String email;
 
+    @Column(nullable = true)
     private String password;
 
     private String phone;
@@ -49,6 +49,12 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Privilege privilege;
+
+    private boolean enabled = true;
+
+    private boolean accountNonLocked = true;
+
+    private boolean profileCompleted = false;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Cart cart;

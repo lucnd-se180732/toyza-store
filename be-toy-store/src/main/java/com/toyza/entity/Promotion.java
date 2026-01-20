@@ -15,7 +15,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "Promotion")
+@Table(name = "promotion")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
