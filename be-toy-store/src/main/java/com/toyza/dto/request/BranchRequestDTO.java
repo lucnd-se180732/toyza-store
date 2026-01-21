@@ -2,16 +2,15 @@ package com.toyza.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class CategoryRequestDTO {
-
+public class BranchRequestDTO {
     private String name;
+    private String address;
+    private String status;
 }

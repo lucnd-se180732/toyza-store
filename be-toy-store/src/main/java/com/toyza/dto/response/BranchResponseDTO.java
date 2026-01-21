@@ -1,21 +1,19 @@
 package com.toyza.dto.response;
 
-import java.util.UUID;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
+import java.util.UUID;
+
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class CategoryResponseDTO {
-
+public class BranchResponseDTO {
     private UUID id;
     private String name;
-
+    private String address;
+    private String status;
 }
