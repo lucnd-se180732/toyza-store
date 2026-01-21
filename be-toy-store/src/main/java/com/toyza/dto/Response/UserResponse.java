@@ -1,4 +1,4 @@
-package com.toyza.DTO.Response;
+package com.toyza.dto.Response;
 
 import com.toyza.enums.Provider;
 import com.toyza.enums.Role;

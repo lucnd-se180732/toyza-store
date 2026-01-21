@@ -1,19 +1,21 @@
 package com.toyza.service.interfaces;
 
-import com.toyza.DTO.Request.LoginRequest;
-import com.toyza.DTO.Request.RegisterRequest;
-import com.toyza.DTO.Response.LoginResponse;
+import com.toyza.dto.Request.LoginRequest;
+import com.toyza.dto.Request.RegisterRequest;
+import com.toyza.dto.Response.LoginResponse;
+import com.toyza.dto.internal.AuthTokenPair;
 import jakarta.servlet.http.HttpServletResponse;
 
 
 
 public interface AuthService {
 
-    LoginResponse login(LoginRequest request, HttpServletResponse response);
+    AuthTokenPair login(LoginRequest request);
 
-    LoginResponse refreshToken(String refreshToken);
+    AuthTokenPair refreshToken(String refreshToken);
 
     void logout(String refreshToken);
+
     void register(RegisterRequest request);
 
 

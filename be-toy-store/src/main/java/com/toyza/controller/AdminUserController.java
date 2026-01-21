@@ -1,7 +1,7 @@
 package com.toyza.controller;
 
-import com.toyza.DTO.Request.UserCreateRequest;
-import com.toyza.DTO.Response.UserResponse;
+import com.toyza.dto.Request.UserCreateRequest;
+import com.toyza.dto.Response.UserResponse;
 import com.toyza.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/admin/users")
+@RequestMapping("/admin/users")
 @RequiredArgsConstructor
 public class AdminUserController {
 

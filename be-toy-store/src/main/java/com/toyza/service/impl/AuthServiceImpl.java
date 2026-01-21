@@ -1,30 +1,27 @@
 package com.toyza.service.impl;
 
-import com.toyza.DTO.Request.LoginRequest;
-import com.toyza.DTO.Request.RegisterRequest;
-import com.toyza.DTO.Request.UserCreateRequest;
-import com.toyza.DTO.Response.LoginResponse;
-import com.toyza.DTO.Response.UserResponse;
+import com.toyza.dto.Request.LoginRequest;
+import com.toyza.dto.Request.RegisterRequest;
+import com.toyza.dto.Response.LoginResponse;
+import com.toyza.dto.internal.AuthTokenPair;
 import com.toyza.entity.RefreshToken;
 import com.toyza.entity.User;
 import com.toyza.enums.Provider;
 import com.toyza.enums.Role;
 import com.toyza.enums.Status;
+import com.toyza.exception.BadRequestException;
 import com.toyza.exception.ConflictException;
 import com.toyza.exception.UnauthorizedException;
 import com.toyza.repository.RefreshTokenRepository;
 import com.toyza.repository.UserRepository;
 import com.toyza.service.JwtService;
 import com.toyza.service.interfaces.AuthService;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import com.toyza.exception.BadRequestException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -36,17 +33,20 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
 
-    private final long REFRESH_TOKEN_EXP = 7 * 24 * 60 * 60; // 7 ngày
+    private static final long REFRESH_TOKEN_EXP = 7 * 24 * 60 * 60;
 
+    // ================= LOGIN =================
     @Override
-    public LoginResponse login(LoginRequest request, HttpServletResponse response) {
+    @Transactional
+    public AuthTokenPair login(LoginRequest request) {
 
-        String identifier = request.getIdentifier();
+        User user = userRepository.findByEmail(request.getIdentifier())
+                .or(() -> userRepository.findByPhone(request.getIdentifier()))
+                .orElseThrow(() -> new UnauthorizedException("Thông tin đăng nhập không hợp lệ"));
 
-        User user = userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier))
-                .orElseThrow(() ->
-                        new UnauthorizedException("Thông tin đăng nhập không hợp lệ"));
+        if (!user.isEnabled() || user.getStatus() != Status.ACTIVE) {
+            throw new UnauthorizedException("Tài khoản bị khóa hoặc vô hiệu hóa");
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new UnauthorizedException("Thông tin đăng nhập không hợp lệ");
@@ -57,71 +57,70 @@ public class AuthServiceImpl implements AuthService {
 
         refreshTokenRepository.deleteByUser(user);
 
-        RefreshToken token = RefreshToken.builder()
-                .user(user)
-                .token(refreshToken)
-                .expiryDate(Instant.now().plusSeconds(REFRESH_TOKEN_EXP))
-                .build();
+        refreshTokenRepository.save(
+                RefreshToken.builder()
+                        .user(user)
+                        .token(refreshToken)
+                        .expiryDate(Instant.now().plusSeconds(REFRESH_TOKEN_EXP))
+                        .build()
+        );
 
-        refreshTokenRepository.save(token);
-
-        Cookie cookie = new Cookie("refresh_token", refreshToken);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(false); // true nếu HTTPS
-        cookie.setPath("/api/auth");
-        cookie.setMaxAge((int) REFRESH_TOKEN_EXP);
-
-        response.addCookie(cookie);
-
-        long expiresAt = jwtService.extractExpiration(accessToken).getTime();
-        long expiresIn = (expiresAt - System.currentTimeMillis()) / 1000;
-
-        return LoginResponse.builder()
-                .accessToken(accessToken)
-                .expiresAt(expiresAt)
-                .expiresIn(expiresIn)
-                .build();
+        return new AuthTokenPair(accessToken, refreshToken);
     }
 
+    // ================= REFRESH =================
     @Override
-    public LoginResponse refreshToken(String refreshToken) {
+    @Transactional
+    public AuthTokenPair refreshToken(String refreshToken) {
+
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new UnauthorizedException("Refresh token not found");
+        }
 
         RefreshToken token = refreshTokenRepository.findByToken(refreshToken)
-                .orElseThrow(() ->
-                        new UnauthorizedException("Refresh token không hợp lệ hoặc đã hết hạn"));
+                .orElseThrow(() -> new UnauthorizedException("Refresh token không hợp lệ hoặc đã hết hạn"));
 
         if (token.getExpiryDate().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(token);
             throw new UnauthorizedException("Refresh token không hợp lệ hoặc đã hết hạn");
         }
 
-        String accessToken = jwtService.generateAccessToken(token.getUser());
+        User user = token.getUser();
 
-        long expiresAt = jwtService.extractExpiration(accessToken).getTime();
-        long expiresIn = (expiresAt - System.currentTimeMillis()) / 1000;
-
-        return LoginResponse.builder()
-                .accessToken(accessToken)
-                .expiresAt(expiresAt)
-                .expiresIn(expiresIn)
-                .build();
-    }
-
-    @Override
-    public void logout(String refreshToken) {
-
-        if (refreshToken == null || refreshToken.isBlank()) {
-            return;
+        if (!user.isEnabled() || user.getStatus() != Status.ACTIVE) {
+            throw new UnauthorizedException("Tài khoản bị khóa");
         }
 
+        // ROTATE refresh token
+        String newRefreshToken = UUID.randomUUID().toString();
+        token.setToken(newRefreshToken);
+        token.setExpiryDate(Instant.now().plusSeconds(REFRESH_TOKEN_EXP));
+        refreshTokenRepository.save(token);
+
+        String accessToken = jwtService.generateAccessToken(user);
+
+        return new AuthTokenPair(accessToken, newRefreshToken);
+    }
+
+    // ================= LOGOUT =================
+    @Override
+    @Transactional
+    public void logout(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) return;
         refreshTokenRepository.findByToken(refreshToken)
                 .ifPresent(refreshTokenRepository::delete);
     }
 
+    // ================= REGISTER =================
     @Override
     public void register(RegisterRequest request) {
 
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException("Password confirmation does not match");
+        }
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new ConflictException("Email already exists");
         }
 
         if (userRepository.existsByPhone(request.getPhone())) {
@@ -144,7 +143,4 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
     }
-
-
-
 }

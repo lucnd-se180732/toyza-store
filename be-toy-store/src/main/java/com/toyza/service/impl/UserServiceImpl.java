@@ -1,7 +1,7 @@
 package com.toyza.service.impl;
 
-import com.toyza.DTO.Request.UserCreateRequest;
-import com.toyza.DTO.Response.UserResponse;
+import com.toyza.dto.Request.UserCreateRequest;
+import com.toyza.dto.Response.UserResponse;
 import com.toyza.entity.User;
 import com.toyza.enums.Provider;
 import com.toyza.enums.Status;

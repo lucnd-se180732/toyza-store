@@ -1,4 +1,4 @@
-package com.toyza.DTO.Response;
+package com.toyza.dto.Response;
 
 import lombok.*;
 

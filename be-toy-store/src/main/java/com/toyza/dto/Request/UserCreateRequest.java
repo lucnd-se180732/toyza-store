@@ -1,4 +1,4 @@
-package com.toyza.DTO.Request;
+package com.toyza.dto.Request;
 
 import com.toyza.enums.Role;
 import lombok.*;
