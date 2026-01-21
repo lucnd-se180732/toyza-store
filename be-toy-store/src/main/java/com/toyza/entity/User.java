@@ -1,5 +1,6 @@
 package com.toyza.entity;
 
+import com.toyza.enums.Privilege;
 import com.toyza.enums.Provider;
 import com.toyza.enums.Role;
 import com.toyza.enums.Status;
@@ -46,14 +47,22 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    @Enumerated(EnumType.STRING)
+    private Privilege privilege;
+
     private boolean enabled = true;
 
     private boolean accountNonLocked = true;
 
     private boolean profileCompleted = false;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private Cart cart;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private WishList wishList;
+
+    @ManyToMany
     @JoinTable(
             name = "user_voucher",
             joinColumns = @JoinColumn(name = "user_id"),

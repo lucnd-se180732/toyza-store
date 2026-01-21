@@ -1,7 +1,7 @@
 package com.toyza.service.impl;
 
-import com.toyza.dto.Request.PromotionRequest;
-import com.toyza.dto.Response.PromotionResponse;
+import com.toyza.dto.request.PromotionRequest;
+import com.toyza.dto.response.PromotionResponse;
 import com.toyza.entity.Branch;
 import com.toyza.entity.Category;
 import com.toyza.entity.Promotion;

@@ -1,8 +1,8 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Request.LoginRequest;
-import com.toyza.dto.Request.RegisterRequest;
-import com.toyza.dto.Response.LoginResponse;
+import com.toyza.dto.request.LoginRequest;
+import com.toyza.dto.request.RegisterRequest;
+import com.toyza.dto.response.LoginResponse;
 import com.toyza.dto.internal.AuthTokenPair;
 import com.toyza.service.JwtService;
 import com.toyza.service.interfaces.AuthService;

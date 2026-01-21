@@ -2,10 +2,9 @@ package com.toyza.service.interfaces;
 
 
 
-import com.toyza.dto.Request.PromotionRequest;
-import com.toyza.dto.Response.PromotionResponse;
+import com.toyza.dto.request.PromotionRequest;
+import com.toyza.dto.response.PromotionResponse;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 

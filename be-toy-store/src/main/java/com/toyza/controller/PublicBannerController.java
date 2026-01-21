@@ -1,6 +1,6 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Response.PublicBannerResponse;
+import com.toyza.dto.response.PublicBannerResponse;
 import com.toyza.enums.BannerPosition;
 import com.toyza.service.interfaces.BannerService;
 import lombok.RequiredArgsConstructor;

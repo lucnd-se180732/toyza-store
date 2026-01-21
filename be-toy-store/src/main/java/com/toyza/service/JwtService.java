@@ -23,7 +23,7 @@ public class JwtService {
     @PostConstruct
     void init() {
         if (jwtProperties.getSecret() == null || jwtProperties.getSecret().length() < 32) {
-            throw new IllegalStateException("JWT_SECRET không hợp lệ hoặc quá ngắn");
+            throw new IllegalStateException("Jwt secret must be at least 32 characters.");
         }
         this.signingKey = Keys.hmacShaKeyFor(
                 jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8)

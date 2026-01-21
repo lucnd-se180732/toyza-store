@@ -1,7 +1,7 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Request.BannerRequest;
-import com.toyza.dto.Response.BannerResponse;
+import com.toyza.dto.request.BannerRequest;
+import com.toyza.dto.response.BannerResponse;
 import com.toyza.service.interfaces.BannerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

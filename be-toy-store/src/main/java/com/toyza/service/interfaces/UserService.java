@@ -1,7 +1,7 @@
 package com.toyza.service.interfaces;
 
-import com.toyza.dto.Request.UserCreateRequest;
-import com.toyza.dto.Response.UserResponse;
+import com.toyza.dto.request.UserCreateRequest;
+import com.toyza.dto.response.UserResponse;
 
 import java.util.List;
 import java.util.UUID;

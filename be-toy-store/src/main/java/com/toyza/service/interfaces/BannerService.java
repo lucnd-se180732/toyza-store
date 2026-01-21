@@ -1,8 +1,8 @@
 package com.toyza.service.interfaces;
 
-import com.toyza.dto.Request.BannerRequest;
-import com.toyza.dto.Response.BannerResponse;
-import com.toyza.dto.Response.PublicBannerResponse;
+import com.toyza.dto.request.BannerRequest;
+import com.toyza.dto.response.BannerResponse;
+import com.toyza.dto.response.PublicBannerResponse;
 import com.toyza.enums.BannerPosition;
 
 import java.util.List;

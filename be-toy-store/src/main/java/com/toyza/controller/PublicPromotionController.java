@@ -1,6 +1,6 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Response.PromotionResponse;
+import com.toyza.dto.response.PromotionResponse;
 import com.toyza.service.interfaces.PromotionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/public/promotions")
+@RequestMapping("promotions")
 @RequiredArgsConstructor
 public class PublicPromotionController {
 

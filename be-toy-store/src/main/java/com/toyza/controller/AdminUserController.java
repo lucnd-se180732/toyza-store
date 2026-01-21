@@ -1,7 +1,7 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Request.UserCreateRequest;
-import com.toyza.dto.Response.UserResponse;
+import com.toyza.dto.request.UserCreateRequest;
+import com.toyza.dto.response.UserResponse;
 import com.toyza.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

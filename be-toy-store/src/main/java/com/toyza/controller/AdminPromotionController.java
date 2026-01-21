@@ -1,7 +1,7 @@
 package com.toyza.controller;
 
-import com.toyza.dto.Request.PromotionRequest;
-import com.toyza.dto.Response.PromotionResponse;
+import com.toyza.dto.request.PromotionRequest;
+import com.toyza.dto.response.PromotionResponse;
 import com.toyza.service.interfaces.PromotionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
