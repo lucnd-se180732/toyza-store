@@ -4,6 +4,7 @@ import com.toyza.enums.Status;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -19,4 +20,6 @@ public class ToyResponseDTO {
     private String sku;
     private Status status;
     private UUID categoryId;
+    private UUID parentToyId;
+    private Set<ToyResponseDTO> childToys;
 }

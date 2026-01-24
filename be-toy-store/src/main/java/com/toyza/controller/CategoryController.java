@@ -2,6 +2,7 @@ package com.toyza.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,8 +47,13 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}/toys")
-    public ResponseEntity<List<ToyResponseDTO>> getToysByCategory(@PathVariable String id) {
-        List<ToyResponseDTO> toys = toyService.getToysByCategory(id);
+    public ResponseEntity<Page<ToyResponseDTO>> getToysByCategory(@PathVariable String id,
+                                                                    @RequestParam int page,
+                                                                    @RequestParam int size,
+                                                                    @RequestParam String sortBy,
+                                                                    @RequestParam String direction
+    ) {
+        Page<ToyResponseDTO> toys = toyService.getToysByCategory(page, size, sortBy, direction, id);
         return ResponseEntity.ok(toys);
     }
     

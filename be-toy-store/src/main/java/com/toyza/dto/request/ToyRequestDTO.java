@@ -15,5 +15,7 @@ public class ToyRequestDTO {
     private String description;
     private BigDecimal price;
     private String sku;
+    private String status;
     private UUID categoryId;
+    private UUID parentToyId;
 }

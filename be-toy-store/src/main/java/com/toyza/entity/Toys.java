@@ -1,6 +1,8 @@
 package com.toyza.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
@@ -29,6 +31,7 @@ public class Toys {
 
     private BigDecimal price;
 
+    
     @Column(unique = true, nullable = false)
     private String sku;
 
@@ -39,8 +42,31 @@ public class Toys {
     @JoinColumn(name = "id_category")
     private Category category;
 
+    @JsonBackReference
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private Toys parentToy;
+
+    @JsonManagedReference
+    @OneToMany(
+        mappedBy = "parentToy",
+        cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    private Set<Toys> childToys;
+
     @JsonIgnore
     @ManyToMany(mappedBy = "toys")
     private Set<WishList> wishLists;
+
+    // ===== HELPER METHODS =====
+    public void addChild(Toys child) {
+        child.setParentToy(this);
+        this.childToys.add(child);
+    }
+
+    public void removeChild(Toys child) {
+        child.setParentToy(null);
+        this.childToys.remove(child);
+    }
 
 }
