@@ -16,5 +16,5 @@ public interface ToysRepository extends JpaRepository<Toys, UUID> {
     boolean existsBySku(String sku);
 
     boolean existsBySkuAndIdNot(String sku, UUID id);
-    
+
 }

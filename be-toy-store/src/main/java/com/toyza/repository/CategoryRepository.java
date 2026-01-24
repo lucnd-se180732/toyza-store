@@ -1,12 +1,12 @@
 package com.toyza.repository;
 
 import java.util.Optional;
-import java.util.UUID;
-
+import com.toyza.entity.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
-import com.toyza.entity.Category;
+
 
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, UUID> {
