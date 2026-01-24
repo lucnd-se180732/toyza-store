@@ -14,8 +14,11 @@ import java.util.UUID;
 @Repository
 public interface VoucherRepository extends JpaRepository<Voucher, UUID> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select v from Voucher v where v.code = :code")
-    Optional<Voucher> lockByCode(@Param("code") String code);
+    Optional<Voucher> findByCode(String code);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Voucher v where v.id = :id")
+    Optional<Voucher> findByIdForUpdate(@Param("id") UUID id);
+
+    boolean existsByCode(String code);
 }

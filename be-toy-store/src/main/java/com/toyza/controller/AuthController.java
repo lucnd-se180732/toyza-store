@@ -70,14 +70,6 @@ public class AuthController {
 
 
 
-//    @GetMapping("/me")
-//    public User me(@AuthenticationPrincipal User user) {
-//        if (user == null) {
-//            throw new UnauthorizedException("Unauthorized");
-//        }
-//        return user;
-//    }
-
 
     private String getRefreshTokenFromCookie(HttpServletRequest request) {
         if (request.getCookies() == null) return null;

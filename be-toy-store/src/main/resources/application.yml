@@ -75,6 +75,9 @@ vnpay:
 frontend:
   oauth2:
     success-url: ${FRONTEND_OAUTH2_SUCCESS_URL}
+  payment:
+    success-url: ${FRONTEND_PAYMENT_SUCCESS_URL}
+    cancel-url: ${FRONTEND_PAYMENT_CANCEL_URL}
 
 
 jwt:

@@ -24,8 +24,8 @@ public interface PaymentService {
             Map<String, Object> payload
     );
 
-    void cancelPayment(
-            PaymentProvider provider,
-            String transactionCode
-    );
+//    void cancelPayment(
+//            PaymentProvider provider,
+//            String transactionCode
+//    );
 }

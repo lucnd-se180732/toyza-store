@@ -19,23 +19,22 @@ import java.util.UUID;
 public class Voucher {
 
     @Id
-    @Column(name = "id", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(nullable = false, unique = true)
     private String code;
 
     private String name;
+
+    private String description;
 
     private LocalDateTime startDate;
 
     private LocalDateTime endDate;
 
-    private String description;
-
-    private Integer discountPercentage;
-
-    private BigDecimal discountAmount;
+    @Column(nullable = false)
+    private BigDecimal discountValue;
 
     private BigDecimal maxDiscountAmount;
 
@@ -45,17 +44,29 @@ public class Voucher {
 
     private Integer usageLimit;
 
+    private Integer usagePerUser;
+
+    @Column(nullable = false)
     private Integer usedCount;
 
+    @Column(nullable = false)
+    private Boolean stackable = false;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private VoucherType type;
 
 
+    private LocalDateTime createdAt;
 
-
+    @PrePersist
+    void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
 
 
 }

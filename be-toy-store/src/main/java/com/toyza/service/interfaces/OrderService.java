@@ -19,4 +19,8 @@ public interface OrderService {
 
     OrderResponse buyNow(UUID userId, BuyNowRequest request);
 
+    void onPaymentFailed(UUID orderId);
+
+    void onPaymentSuccess(UUID orderId);
+
 }

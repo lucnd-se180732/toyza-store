@@ -1,5 +1,6 @@
 package com.toyza.controller;
 
+import com.toyza.config.PaymentFrontendProperties;
 import com.toyza.config.vnpay.VnPayProperties;
 import com.toyza.dto.response.PaymentResponse;
 import com.toyza.enums.PaymentProvider;
@@ -18,7 +19,7 @@ import java.util.UUID;
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final VnPayProperties vnPayProperties;
+    private final PaymentFrontendProperties paymentFrontendProperties;
 
 
     @PostMapping("/online/{orderId}")
@@ -32,16 +33,10 @@ public class PaymentController {
 
 
     @GetMapping("/paypal/return")
-    public String paypalReturn(@RequestParam("token") String token) {
-        paymentService.capturePayment(PaymentProvider.PAYPAL, token);
-        return "Payment processing";
-    }
-
-
-    @GetMapping("/paypal/cancel")
-    public String paypalCancel(@RequestParam("token") String token) {
-        paymentService.cancelPayment(PaymentProvider.PAYPAL, token);
-        return "Payment cancelled";
+    public ResponseEntity<Void> paypalReturn() {
+        return ResponseEntity.status(302)
+                .header("Location", paymentFrontendProperties.getSuccessUrl())
+                .build();
     }
 
 
@@ -55,13 +50,12 @@ public class PaymentController {
 
 
     @GetMapping("/momo/return")
-    public String momoReturn(
-            @RequestParam(required = false) String orderId,
-            @RequestParam(required = false) String resultCode
-    ) {
-
-        return "Payment processing";
+    public ResponseEntity<Void> momoReturn() {
+        return ResponseEntity.status(302)
+                .header("Location", paymentFrontendProperties.getSuccessUrl())
+                .build();
     }
+
 
 
     @PostMapping("/momo/webhook")
@@ -72,25 +66,14 @@ public class PaymentController {
         return ResponseEntity.ok("Payment processing");
     }
 
-    @PostMapping("/momo/cancel/{transactionCode}")
-    public void momoCancel(@PathVariable String transactionCode) {
-        paymentService.cancelPayment(PaymentProvider.MOMO, transactionCode);
-    }
 
     @GetMapping("/vnpay/return")
-    public String vnpayReturn(@RequestParam Map<String, String> params) {
-        paymentService.handleWebhook(
-                PaymentProvider.VNPAY,
-                new HashMap<>(params)
-        );
-        return "Payment processing";
+    public ResponseEntity<Void> vnpayReturn() {
+        return ResponseEntity.status(302)
+                .header("Location", paymentFrontendProperties.getSuccessUrl())
+                .build();
     }
 
-    @GetMapping("/vnpay/cancel")
-    public String vnpayCancel(@RequestParam("vnp_TxnRef") String txnRef) {
-        paymentService.cancelPayment(PaymentProvider.VNPAY, txnRef);
-        return "Payment cancelled";
-    }
 
     @PostMapping("/vnpay/webhook")
     public void vnpayWebhook(@RequestParam Map<String, String> params) {

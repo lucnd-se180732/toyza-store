@@ -15,6 +15,7 @@ import com.toyza.payment.gateway.PaymentGateway;
 import com.toyza.payment.gateway.PaymentGatewayFactory;
 import com.toyza.repository.OrderRepository;
 import com.toyza.repository.PaymentRepository;
+import com.toyza.service.interfaces.OrderService;
 import com.toyza.service.interfaces.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentGatewayFactory gatewayFactory;
     private final PayPalProperties payPalProperties;
+    private final OrderService orderService;
+
 
     @Override
     public PaymentResponse createOnlinePayment(
@@ -132,32 +135,19 @@ public class PaymentServiceImpl implements PaymentService {
             payment.setStatus(PaymentStatus.SUCCESS);
             payment.setProviderTransactionId(result.getProviderTransactionId());
             payment.setPaidAt(LocalDateTime.now());
-            payment.getOrder().markPaid();
+
+            orderService.onPaymentSuccess(payment.getOrder().getId());
+
         } else {
             payment.setStatus(PaymentStatus.FAILED);
-            payment.getOrder().markPendingPayment();
+
+            orderService.onPaymentFailed(payment.getOrder().getId());
         }
 
         paymentRepository.save(payment);
     }
 
 
-    @Override
-    public void cancelPayment(PaymentProvider provider, String transactionCode) {
-        Payment payment = paymentRepository
-                .findByTransactionCode(transactionCode)
-                .orElseThrow(() -> new PaymentException("Payment not found"));
-
-        if (payment.getStatus() == PaymentStatus.SUCCESS) {
-            return;
-        }
-
-        if (payment.getStatus() == PaymentStatus.CANCELLED) {
-            return;
-        }
-
-        payment.setStatus(PaymentStatus.CANCELLED);
-    }
 
     private Order validateOrder(UUID orderId, UUID userId) {
         Order order = orderRepository.findById(orderId)
