@@ -18,10 +18,10 @@ import java.util.UUID;
 @Repository
 public interface ToysRepository extends JpaRepository<Toys, UUID> {
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     Page<Toys> findAll(Pageable pageable);
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     @Query("""
         SELECT t
         FROM Toys t
@@ -33,10 +33,10 @@ public interface ToysRepository extends JpaRepository<Toys, UUID> {
 
     boolean existsBySkuAndIdNot(String sku, UUID id);
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     Optional<Toys> findToyById(UUID id);
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     @Query("""
         SELECT t
         FROM Toys t
@@ -44,7 +44,7 @@ public interface ToysRepository extends JpaRepository<Toys, UUID> {
     """)
     Page<Toys> findByParentToyId(UUID parentToyId, Pageable pageable);
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     @Query("""
         SELECT t
         FROM Toys t
@@ -53,7 +53,7 @@ public interface ToysRepository extends JpaRepository<Toys, UUID> {
     """)
     Page<Toys> findToySets(Pageable pageable);
 
-    @EntityGraph(attributePaths = "childToys")
+    @EntityGraph(attributePaths = {"childToys", "toyImages"})
     @Query("""
         SELECT t
         FROM Toys t
