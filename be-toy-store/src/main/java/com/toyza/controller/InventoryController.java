@@ -82,7 +82,7 @@ public class InventoryController {
 
     // ========== Stock Management ==========
 
-    @PostMapping("/import")
+    @PostMapping("/stock-imports")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryResponseDTO> importStock(
             @RequestParam UUID toyId,
@@ -92,7 +92,7 @@ public class InventoryController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/export")
+    @PostMapping("/stock-exports")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryResponseDTO> exportStock(
             @RequestParam UUID toyId,
@@ -102,14 +102,14 @@ public class InventoryController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/adjust")
+    @PostMapping("/adjustments")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryResponseDTO> adjustStock(@Valid @RequestBody StockAdjustmentDTO adjustmentDTO) {
         InventoryResponseDTO response = inventoryService.adjustStock(adjustmentDTO);
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/transfer")
+    @PostMapping("/transfers")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> transferStock(@Valid @RequestBody StockTransferRequestDTO transferRequestDTO) {
         inventoryService.transferStock(transferRequestDTO);
@@ -118,7 +118,7 @@ public class InventoryController {
 
     // ========== Stock Checking ==========
 
-    @GetMapping("/check-availability")
+    @GetMapping("/availability")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<Boolean> checkStockAvailability(
             @RequestParam UUID toyId,

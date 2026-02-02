@@ -72,17 +72,16 @@ public class BranchController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/activate")
+    @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> activateBranch(@PathVariable UUID id) {
-        branchService.activateBranch(id);
-        return ResponseEntity.ok().build();
-    }
-
-    @PatchMapping("/{id}/deactivate")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deactivateBranch(@PathVariable UUID id) {
-        branchService.deactivateBranch(id);
+    public ResponseEntity<Void> updateBranchStatus(
+            @PathVariable UUID id,
+            @RequestParam Boolean active) {
+        if (active) {
+            branchService.activateBranch(id);
+        } else {
+            branchService.deactivateBranch(id);
+        }
         return ResponseEntity.ok().build();
     }
 }
