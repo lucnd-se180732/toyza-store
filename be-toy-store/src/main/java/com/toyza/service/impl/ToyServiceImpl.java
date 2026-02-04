@@ -16,18 +16,23 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.toyza.dto.request.ToyRequestDTO;
+import com.toyza.dto.request.CreateToyWithImagesRequestDTO;
 import com.toyza.dto.response.ToyResponseDTO;
 import com.toyza.entity.Toys;
 import com.toyza.entity.ToyImage;
 import com.toyza.entity.Category;
 import com.toyza.enums.Status;
 import com.toyza.exception.ResourceNotFoundException;
+import com.toyza.exception.ToyImageConflictException;
 import com.toyza.mapper.ToyMapper;
 import com.toyza.mapper.ToyImageMapper;
 import com.toyza.repository.ToysRepository;
 import com.toyza.repository.CategoryRepository;
+import com.toyza.repository.ToyImageRepository;
+import com.toyza.service.CloudinaryService;
 import com.toyza.service.interfaces.ToyService;
 
 import lombok.RequiredArgsConstructor;
@@ -40,6 +45,8 @@ public class ToyServiceImpl implements ToyService {
     private final ToyMapper toyMapper;
     private final ToyImageMapper toyImageMapper;
     private final CategoryRepository categoryRepository;
+    private final CloudinaryService cloudinaryService;
+    private final ToyImageRepository toyImageRepository;
 
     //=============== Toy Management =================//
 
@@ -82,6 +89,83 @@ public class ToyServiceImpl implements ToyService {
 
         Toys saved = toysRepository.save(toy);
         return toyMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public ToyResponseDTO createToyWithImages(CreateToyWithImagesRequestDTO createToyWithImagesRequestDTO) {
+        if (toysRepository.existsBySku(createToyWithImagesRequestDTO.getSku())) {
+            throw new BusinessException("SKU already exists");
+        }
+
+        // Tạo toy entity
+        Toys toy = new Toys();
+        toy.setName(createToyWithImagesRequestDTO.getName());
+        toy.setDescription(createToyWithImagesRequestDTO.getDescription());
+        toy.setPrice(createToyWithImagesRequestDTO.getPrice());
+        toy.setSku(createToyWithImagesRequestDTO.getSku());
+        toy.setStatus(Status.ACTIVE);
+
+        // Set category nếu có
+        if (createToyWithImagesRequestDTO.getCategoryId() != null) {
+            Category category = categoryRepository.findById(createToyWithImagesRequestDTO.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            toy.setCategory(category);
+        }
+
+        // Set parent toy nếu có
+        if (createToyWithImagesRequestDTO.getParentToyId() != null) {
+            Toys parentToy = toysRepository.findById(createToyWithImagesRequestDTO.getParentToyId())
+                    .orElseThrow(() -> new ToyNotFoundException(createToyWithImagesRequestDTO.getParentToyId().toString()));
+            toy.setParentToy(parentToy);
+            parentToy.addChild(toy);
+        }
+
+        // Lưu toy trước để có ID
+        Toys savedToy = toysRepository.save(toy);
+
+        // Upload ảnh và liên kết với toy
+        if (createToyWithImagesRequestDTO.getImages() != null && !createToyWithImagesRequestDTO.getImages().isEmpty()) {
+            List<ToyImage> toyImages = new java.util.ArrayList<>();
+            Integer primaryImageIndex = createToyWithImagesRequestDTO.getPrimaryImageIndex();
+
+            for (int i = 0; i < createToyWithImagesRequestDTO.getImages().size(); i++) {
+                MultipartFile imageFile = createToyWithImagesRequestDTO.getImages().get(i);
+
+                if (imageFile != null && !imageFile.isEmpty()) {
+                    try {
+                        // Upload ảnh lên Cloudinary
+                        String imageUrl = cloudinaryService.uploadImage(imageFile);
+
+                        // Tạo ToyImage entity
+                        ToyImage toyImage = new ToyImage();
+                        toyImage.setImageUrl(imageUrl);
+
+                        // Đặt ảnh chính dựa trên primaryImageIndex
+                        boolean isPrimary = (primaryImageIndex != null && primaryImageIndex == i);
+                        toyImage.setIsPrimary(isPrimary);
+
+                        // Kiểm tra nếu đây là ảnh chính, đảm bảo không có ảnh chính nào khác
+                        if (isPrimary && toyImageRepository.existsByToyIdAndIsPrimaryTrue(savedToy.getId())) {
+                            throw ToyImageConflictException.primaryImageAlreadyExists(savedToy.getId().toString());
+                        }
+
+                        toyImage.setToy(savedToy);
+                        toyImages.add(toyImage);
+                    } catch (Exception e) {
+                        throw new BusinessException("Failed to upload image: " + e.getMessage());
+                    }
+                }
+            }
+
+            // Lưu tất cả toy images
+            if (!toyImages.isEmpty()) {
+                savedToy.setToyImages(toyImages);
+                toysRepository.save(savedToy);
+            }
+        }
+
+        return toyMapper.toResponse(savedToy);
     }
 
     @Override
