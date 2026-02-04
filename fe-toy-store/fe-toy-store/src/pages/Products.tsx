@@ -6,6 +6,8 @@
 import React, { useState } from 'react';
 import Button from '@components/common/Button';
 import { formatCurrency } from '@utils/helpers';
+import { useCart } from '@/context/CartContext';
+import { useAuthContext } from '@/context/AuthContext';
 
 interface Product {
   id: number;
@@ -62,10 +64,12 @@ const mockProducts: Product[] = [
   },
 ];
 
+
 export const Products: React.FC = () => {
   const [products] = useState<Product[]>(mockProducts);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-
+  const { addItem } = useCart();
+  const { user } = useAuthContext();
   const categories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
 
   const filteredProducts =
@@ -123,7 +127,21 @@ export const Products: React.FC = () => {
                   <span className="text-2xl font-bold text-blue-600">
                     {formatCurrency(product.price)}
                   </span>
-                  <Button variant="primary" size="small">
+                  <Button
+                      variant="primary"
+                      size="small"
+                      onClick={() => {
+                        if (!user?.id) {
+                          alert('Please login first');
+                          return;
+                        }
+
+                        addItem(user.id, {
+                          toyId: "33333333-3333-3333-3333-333333333333",
+                          quantity: 1,
+                        });
+                      }}
+                  >
                     Add to Cart
                   </Button>
                 </div>

@@ -4,6 +4,9 @@
  */
 
 import { STORAGE_KEYS } from './constants';
+import { jwtDecode } from 'jwt-decode';
+import type { JwtPayload } from '@/types/jwt.types.ts';
+
 
 /**
  * Store data in localStorage
@@ -127,4 +130,19 @@ export const isValidEmailOrPhone = (value: string): boolean => {
 export const truncateText = (text: string, maxLength: number): string => {
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
+};
+
+/**
+ * Decode JWT token
+ */
+export const getUserIdFromToken = (): string | null => {
+  const token = localStorage.getItem('accessToken');
+  if (!token) return null;
+
+  try {
+    const decoded = jwtDecode<JwtPayload>(token);
+    return decoded.userId || decoded.sub || null;
+  } catch {
+    return null;
+  }
 };

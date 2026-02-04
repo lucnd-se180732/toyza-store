@@ -1,51 +1,58 @@
-/**
- * Input Component
- * Reusable input field with label and error message
- */
+// src/components/common/Input.tsx
+import React from 'react';
 
-/**
- * Input Component
- * Reusable input field with label and error message
- */
-import type {InputHTMLAttributes} from 'react';
-
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps {
   label?: string;
+  type?: string;
+  name?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error?: string;
+  placeholder?: string;
   fullWidth?: boolean;
+  required?: boolean;
+  icon?: React.ReactNode;
 }
 
 export const Input: React.FC<InputProps> = ({
-  label,
-  error,
-  fullWidth = false,
-  className = '',
-  id,
-  ...props
-}) => {
-  const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
-  const widthStyle = fullWidth ? 'w-full' : '';
-  const errorStyle = error ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500';
-
+                                              label,
+                                              type = 'text',
+                                              name,
+                                              value,
+                                              onChange,
+                                              error,
+                                              placeholder,
+                                              fullWidth,
+                                              required,
+                                              icon,
+                                            }) => {
   return (
-    <div className={`${widthStyle} ${className}`}>
-      {label && (
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700 mb-1"
-        >
-          {label}
-        </label>
-      )}
-      <input
-        id={inputId}
-        className={`${widthStyle} px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-0 transition-colors ${errorStyle}`}
-        {...props}
-      />
-      {error && (
-        <p className="mt-1 text-sm text-red-600">{error}</p>
-      )}
-    </div>
+      <div className={fullWidth ? 'w-full' : ''}>
+        {label && (
+            <label className="block text-sm font-semibold text-toy-gray-900 mb-2">
+              {label}
+              {required && <span className="text-toy-red ml-1">*</span>}
+            </label>
+        )}<div className="relative">
+        {icon && (
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-toy-gray-500">
+              {icon}
+            </div>
+        )}
+        <input
+            type={type}
+            name={name}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            className={`w-full ${icon ? 'pl-12' : 'pl-4'} pr-4 py-3 border-2 ${
+                error ? 'border-red-500' : 'border-toy-gray-300'
+            } rounded-xl focus:outline-none focus:ring-2 focus:ring-toy-red focus:border-transparent transition-all`}
+            required={required}
+        />
+      </div>
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      </div>
   );
 };
 

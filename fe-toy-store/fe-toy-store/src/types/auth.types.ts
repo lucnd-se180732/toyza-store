@@ -29,3 +29,23 @@ export interface User {
     gender?: string;
     profileCompleted?: boolean;
 }
+
+export interface LoginFormProps {
+    onSubmit: (data: { identifier: string; password: string }) => Promise<void>;
+    loading?: boolean;
+    error?: string;
+}
+
+export interface RegisterFormProps {
+    onSubmit: (data: {
+        email: string;
+        password: string;
+        confirmPassword: string;
+        firstName: string;
+        lastName: string;
+        phone: string;
+        gender: string;
+    }) => Promise<void>;
+    loading?: boolean;
+    error?: string;
+}

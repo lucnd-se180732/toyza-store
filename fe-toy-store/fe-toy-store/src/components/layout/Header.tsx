@@ -66,7 +66,7 @@ export const Header: React.FC = () => {
             {isAuthenticated ? (
               <>
                 <span className="text-gray-700 hidden md:inline">
-                  Welcome, {user?.firstName}
+                  Welcome, {user?.id}
                 </span>
                 <Button variant="outline" size="small" onClick={handleLogout}>
                   Logout

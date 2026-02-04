@@ -45,8 +45,13 @@ apiClient.interceptors.response.use(
     async (error: AxiosError) => {
         const originalRequest: any = error.config;
 
+        const isAuthEndpoint =
+            originalRequest.url?.includes('/auth/login') ||
+            originalRequest.url?.includes('/auth/register');
+
         // Nếu lỗi 401 và chưa retry
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (error.response?.status === 401 && !originalRequest._retry &&
+            !isAuthEndpoint) {
             originalRequest._retry = true;
 
             try {
