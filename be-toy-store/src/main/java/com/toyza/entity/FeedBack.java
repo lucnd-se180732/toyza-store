@@ -23,11 +23,30 @@ public class FeedBack {
 
     private Integer rating;
 
+    @Column(length = 1000, columnDefinition = "nvarchar(1000)")
     private String comment;
 
     private Status status;
 
     private LocalDateTime created;
+
+    private LocalDateTime updated;
+
+    private LocalDateTime deletedAt;
+
+    @Builder.Default
+    private Boolean isApproved = false;
+
+    @Builder.Default
+    private Integer likeCount = 0;
+
+    @Builder.Default
+    private Integer reportCount = 0;
+
+    @Column(length = 1000, columnDefinition = "nvarchar(1000)")
+    private String sellerReply;
+
+    private LocalDateTime sellerReplyAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_user")
