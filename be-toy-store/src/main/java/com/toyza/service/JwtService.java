@@ -64,6 +64,10 @@ public class JwtService {
                 .getBody();
     }
 
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
+    }
+
     public UUID extractUserId(String token) {
         return UUID.fromString(extractAllClaims(token).getSubject());
     }
