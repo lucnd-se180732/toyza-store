@@ -17,6 +17,30 @@ export const API_ENDPOINTS = {
     PROFILE: '/auth/profile',
     ME: '/auth/me',
   },
+  CATEGORIES: {
+    LIST: '/categories',
+    DETAIL: (id: string) => `/categories/${id}`,
+    CREATE: '/categories',
+    UPDATE: (id: string) => `/categories/${id}`,
+    DELETE: (id: string) => `/categories/${id}`,
+    TOYS_BY_CATEGORY: (id: string) => `/categories/${id}/toys`,
+  },
+
+  TOYS: {
+    LIST: '/toys',
+    DETAIL: (id: string) => `/toys/${id}`,
+    CREATE: '/toys',
+    UPDATE: (id: string) => `/toys/${id}`,
+    DELETE: (id: string) => `/toys/${id}`,
+
+    STANDALONE: '/toys/standalone',
+    SETS: '/toys/sets',
+    SET_CHILDREN: (parentId: string) => `/toys/sets/${parentId}`,
+    CHILDREN_BY_PARENT: (parentId: string) =>
+        `/toys/sets/${parentId}/children`,
+    CHILDREN: (parentId: string) => `/toys/sets/${parentId}/children`,
+  },
+
   CART: {
     GET_OR_CREATE: '/carts/me',
     GET_BY_ID: (cartId: string) => `/carts/${cartId}`,
@@ -24,13 +48,6 @@ export const API_ENDPOINTS = {
     REMOVE_ITEM: (cartItemId: string) => `/carts/me/items/${cartItemId}`,
     UPDATE_QUANTITY: (cartItemId: string) => `/carts/me/items/${cartItemId}/quantity`,
     DECREASE_QUANTITY: (cartItemId: string) => `/carts/me/items/${cartItemId}/decrease`,
-  },
-  PRODUCTS: {
-    LIST: '/products',
-    DETAIL: (id: string | number) => `/products/${id}`,
-    CREATE: '/products',
-    UPDATE: (id: string | number) => `/products/${id}`,
-    DELETE: (id: string | number) => `/products/${id}`,
   },
   PAYMENT: {
     PROCESS: '/payment/process',
