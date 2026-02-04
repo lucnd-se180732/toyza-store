@@ -1,106 +1,107 @@
+/**
+ * API Service
+ * Centralized Axios instance with interceptors
+ */
+
 import axios from 'axios';
 import type {
-    AxiosError,
     AxiosInstance,
-    InternalAxiosRequestConfig,
+    AxiosRequestConfig,
+    AxiosError,
 } from 'axios';
+import { API_BASE_URL, STORAGE_KEYS } from '@/utils/constants';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const ACCESS_TOKEN_KEY = 'accessToken';
-
-let isRefreshing = false;
-let refreshSubscribers: Array<(token: string) => void> = [];
-
-const onRefreshed = (token: string) => {
-    refreshSubscribers.forEach((cb) => cb(token));
-    refreshSubscribers = [];
-};
-
-const addRefreshSubscriber = (cb: (token: string) => void) => {
-    refreshSubscribers.push(cb);
-};
-
-const api: AxiosInstance = axios.create({
+// Create Axios instance
+const apiClient: AxiosInstance = axios.create({
     baseURL: API_BASE_URL,
+    timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
     },
-    withCredentials: true, // ⬅️ BẮT BUỘC để gửi refresh_token cookie
+    withCredentials: true, // Quan trọng: cho phép gửi/nhận cookie
 });
 
 /**
- * REQUEST INTERCEPTOR
- * - Gắn accessToken
+ * Request Interceptor
  */
-api.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
-        const token = localStorage.getItem(ACCESS_TOKEN_KEY);
-        const url = config.url ?? '';
-
-        if (token && !url.startsWith('/auth')) {
+apiClient.interceptors.request.use(
+    (config: any) => {
+        const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+        if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
-
         return config;
     },
-    (error) => Promise.reject(error),
+    (error: AxiosError) => {
+        return Promise.reject(error);
+    }
 );
 
 /**
- * RESPONSE INTERCEPTOR
- * - Auto refresh token khi 401
+ * Response Interceptor
  */
-api.interceptors.response.use(
+apiClient.interceptors.response.use(
     (response) => response,
     async (error: AxiosError) => {
-        const originalRequest = error.config as
-            | (InternalAxiosRequestConfig & { _retry?: boolean })
-            | undefined;
+        const originalRequest: any = error.config;
 
-        const url = originalRequest?.url ?? '';
-
-        // auth endpoints: KHÔNG refresh, KHÔNG retry
-        if (url.startsWith('/auth')) {
-            return Promise.reject(error);
-        }
-
-        if (
-            error.response?.status === 401 &&
-            originalRequest &&
-            !originalRequest._retry
-        ) {
+        // Nếu lỗi 401 và chưa retry
+        if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
 
-            if (isRefreshing) {
-                return new Promise((resolve) => {
-                    addRefreshSubscriber((token: string) => {
-                        originalRequest.headers.Authorization = `Bearer ${token}`;
-                        resolve(api(originalRequest));
-                    });
-                });
-            }
-
-            isRefreshing = true;
-
             try {
-                const res = await api.post('/auth/refresh');
-                const newAccessToken = (res.data as { accessToken: string }).accessToken;
+                // Gọi refresh token
+                const response = await apiClient.post('/auth/refresh');
+                const { accessToken } = response.data;
 
-                localStorage.setItem(ACCESS_TOKEN_KEY, newAccessToken);
-                onRefreshed(newAccessToken);
+                // Cập nhật token mới
+                localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
 
-                originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-                return api(originalRequest);
+                // Cập nhật header và retry request
+                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+                return apiClient(originalRequest);
             } catch (refreshError) {
-                localStorage.removeItem(ACCESS_TOKEN_KEY);
+                // Refresh thất bại → clear storage và redirect
+                localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+                localStorage.removeItem(STORAGE_KEYS.USER);
+                localStorage.removeItem('expiresAt');
+                window.location.href = '/login';
                 return Promise.reject(refreshError);
-            } finally {
-                isRefreshing = false;
             }
         }
 
         return Promise.reject(error);
-    },
+    }
 );
 
-export default api;
+/**
+ * API Service Methods
+ */
+class ApiService {
+    async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+        const response = await apiClient.get<T>(url, config);
+        return response.data;
+    }
+
+    async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        const response = await apiClient.post<T>(url, data, config);
+        return response.data;
+    }
+
+    async put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        const response = await apiClient.put<T>(url, data, config);
+        return response.data;
+    }
+
+    async patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        const response = await apiClient.patch<T>(url, data, config);
+        return response.data;
+    }
+
+    async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+        const response = await apiClient.delete<T>(url, config);
+        return response.data;
+    }
+}
+
+export default new ApiService();

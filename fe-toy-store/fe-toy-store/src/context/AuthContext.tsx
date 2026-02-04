@@ -1,79 +1,132 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-    type ReactNode,
-} from 'react';
-import type { LoginRequest, LoginResponse, AuthState } from '../types/auth.type';
-import { authService } from '../services/auth.service';
-import api from '../services/api.service';
+import { createContext, useContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import authService from '@/services/auth.service';
+import type { LoginRequest, RegisterRequest, User } from '@/types/auth.types';
+import { STORAGE_KEYS } from '@/utils/constants';
 
-const ACCESS_TOKEN_KEY = 'accessToken';
-
-type AuthContextType = AuthState & {
-    login: (payload: LoginRequest) => Promise<LoginResponse>;
-    logout: () => Promise<void>;
-};
+interface AuthContextType {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (credentials: LoginRequest) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => void;
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-    /**
-     * Restore token on app load
-     */
-    useEffect(() => {
-        const token = localStorage.getItem(ACCESS_TOKEN_KEY);
-        if (token) {
-            setAccessToken(token);
-        }
-    }, []);
+  useEffect(() => {
+    const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
 
-    const isAuthenticated = Boolean(accessToken);
-
-    const login = async (payload: LoginRequest): Promise<LoginResponse> => {
-
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        setAccessToken(null);
-
-        const response = await authService.login(payload);
-
-        localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-        setAccessToken(response.accessToken);
-
-        return response;
-    };
-
-    const logout = async () => {
-        try {
-            await api.post('/auth/logout');
-        } finally {
-            localStorage.removeItem(ACCESS_TOKEN_KEY);
-            setAccessToken(null);
-        }
-    };
-
-    const value = useMemo<AuthContextType>(
-        () => ({
-            user: null, // BE chưa expose user info
-            accessToken,
-            isAuthenticated,
-            login,
-            logout,
-        }),
-        [accessToken, isAuthenticated],
-    );
-
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = (): AuthContextType => {
-    const ctx = useContext(AuthContext);
-    if (!ctx) {
-        throw new Error('useAuth must be used within AuthProvider');
+    if (!token || !storedUser) {
+      setIsLoading(false);
+      return;
     }
-    return ctx;
+
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const profileCompleted = authService.getProfileCompleted();
+
+      setUser({
+        ...parsedUser,
+        profileCompleted,
+      });
+    } catch (error) {
+      console.error('Error parsing stored user:', error);
+    }
+
+    setIsLoading(false);
+  }, []);
+
+  const login = async (credentials: LoginRequest) => {
+    setIsLoading(true);
+    try {
+      const response = await authService.login(credentials);
+
+      // Tạo user object với profileCompleted từ response
+      const newUser: User = {
+        id: '',
+        email: credentials.identifier,
+        firstName: '',
+        lastName: '',
+        profileCompleted: response.profileCompleted ?? false,
+      };
+
+      setUser(newUser);
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(newUser));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (data: RegisterRequest) => {
+    setIsLoading(true);
+    try {
+      await authService.register(data);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await authService.logout();
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const refreshUser = () => {
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
+    const profileCompleted = authService.getProfileCompleted();
+
+    if (storedUser) {
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        const updatedUser = {
+          ...parsedUser,
+          profileCompleted,
+        };
+
+        setUser(updatedUser);
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
+      } catch (error) {
+        console.error('Error refreshing user:', error);
+      }
+    }
+  };
+
+  return (
+      <AuthContext.Provider
+          value={{
+            user,
+            isAuthenticated: Boolean(user),
+            isLoading,
+            login,
+            register,
+            logout,
+            refreshUser,
+          }}
+      >
+        {children}
+      </AuthContext.Provider>
+  );
 };
+
+export const useAuthContext = (): AuthContextType => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuthContext must be used within AuthProvider');
+  }
+  return ctx;
+};
+
+export default AuthContext;
