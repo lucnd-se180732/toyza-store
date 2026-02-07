@@ -1,7 +1,93 @@
 package com.toyza.enums;
 
 public enum Privilege {
-    NORMAL,
-    PREMIUM,
-    VIP
-}
+    // User Management
+    USER_CREATE,
+    USER_READ,
+    USER_UPDATE,
+    USER_DELETE,
+    USER_LIST,
+
+    // Product Management
+    PRODUCT_CREATE,
+    PRODUCT_READ,
+    PRODUCT_UPDATE,
+    PRODUCT_DELETE,
+    PRODUCT_LIST,
+    PRODUCT_IMPORT,
+    PRODUCT_EXPORT,
+
+    // Order Management
+    ORDER_CREATE,
+    ORDER_READ,
+    ORDER_UPDATE,
+    ORDER_DELETE,
+    ORDER_LIST,
+    ORDER_CANCEL,
+    ORDER_APPROVE,
+    ORDER_SHIP,
+    ORDER_COMPLETE,
+
+    // Category Management
+    CATEGORY_CREATE,
+    CATEGORY_READ,
+    CATEGORY_UPDATE,
+    CATEGORY_DELETE,
+    CATEGORY_LIST,
+
+    // Inventory Management
+    INVENTORY_READ,
+    INVENTORY_UPDATE,
+    INVENTORY_ADJUST,
+
+    // Customer Management
+    CUSTOMER_CREATE,
+    CUSTOMER_READ,
+    CUSTOMER_UPDATE,
+    CUSTOMER_DELETE,
+    CUSTOMER_LIST,
+
+    // Banner Management
+    BANNER_CREATE,
+    BANNER_READ,
+    BANNER_UPDATE,
+    BANNER_DELETE,
+    BANNER_LIST,
+    BANNER_PUBLISH,
+    BANNER_UNPUBLISH,
+
+    // Promotion Management
+    PROMOTION_CREATE,
+    PROMOTION_READ,
+    PROMOTION_UPDATE,
+    PROMOTION_DELETE,
+    PROMOTION_LIST,
+    PROMOTION_ACTIVATE,
+    PROMOTION_DEACTIVATE,
+
+    // Voucher Management
+    VOUCHER_CREATE,
+    VOUCHER_READ,
+    VOUCHER_UPDATE,
+    VOUCHER_DELETE,
+    VOUCHER_LIST,
+    VOUCHER_ISSUE,
+    VOUCHER_REVOKE,
+    VOUCHER_REDEEM,
+
+    // Report & Analytics
+    REPORT_VIEW,
+    REPORT_EXPORT,
+    ANALYTICS_VIEW,
+
+    // System Administration
+    SYSTEM_CONFIG,
+    ROLE_MANAGE,
+    PERMISSION_MANAGE,
+    AUDIT_LOG_VIEW,
+
+    // Payment Management
+    PAYMENT_CREATE ,
+    PAYMENT_VIEW,
+    PAYMENT_REFUND
+    }

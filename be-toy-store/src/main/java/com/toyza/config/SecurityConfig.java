@@ -1,6 +1,8 @@
 package com.toyza.config;
 
 
+import com.toyza.exception.RestAccessDeniedHandler;
+import com.toyza.exception.RestAuthenticationEntryPoint;
 import com.toyza.security.JwtAuthenticationFilter;
 import com.toyza.security.oauth.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+    private final RestAccessDeniedHandler restAccessDeniedHandler;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -48,7 +51,9 @@ public class SecurityConfig {
                 )
 
                 .exceptionHandling(exception ->
-                        exception.authenticationEntryPoint(restAuthenticationEntryPoint)
+                        exception
+                                .authenticationEntryPoint(restAuthenticationEntryPoint)
+                                .accessDeniedHandler(restAccessDeniedHandler)
                 )
 
                 .authorizeHttpRequests(auth -> auth

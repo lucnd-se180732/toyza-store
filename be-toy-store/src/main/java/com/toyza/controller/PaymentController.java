@@ -7,6 +7,7 @@ import com.toyza.enums.PaymentProvider;
 import com.toyza.service.interfaces.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -23,6 +24,7 @@ public class PaymentController {
 
 
     @PostMapping("/online/{orderId}")
+    @PreAuthorize("hasAuthority('PAYMENT_CREATE')")
     public PaymentResponse createOnlinePayment(
             @PathVariable UUID orderId,
             @RequestParam PaymentProvider provider,
