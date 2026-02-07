@@ -4,6 +4,7 @@
  */
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081';
+export const SOCKET_URL = 'http://localhost:8088';
 export const APP_NAME = import.meta.env.VITE_APP_NAME || 'ToyStore';
 export const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY || 'auth_token';
 
@@ -40,6 +41,12 @@ export const API_ENDPOINTS = {
     LIST: '/blogs',
     DETAIL: (id: string | number) => `/blogs/${id}`,
   },
+
+  MESSAGE: {
+    SEND: '/messages',
+    GET_BY_CONVERSATION: (conversationId: string) =>
+        `/messages/${conversationId}`,
+  },
 };
 
 // Route Paths
@@ -50,6 +57,7 @@ export const ROUTES = {
   PRODUCTS: '/products',
   BLOG: '/blog',
   DASHBOARD: '/dashboard',
+  CHAT: '/chat',
 };
 
 // Local Storage Keys

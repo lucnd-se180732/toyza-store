@@ -15,6 +15,8 @@ import Register from '@pages/Register';
 import Products from '@pages/Products';
 import Blog from '@pages/Blog';
 import Dashboard from '@pages/Dashboard';
+import Chat from '@pages/Chat';
+
 
 /**
  * ProtectedRoute Component
@@ -104,7 +106,17 @@ export const AppRoutes: React.FC = () => {
         }
       />
 
-      {/* 404 Not Found - Catch all */}
+        <Route
+            path={ROUTES.CHAT}
+            element={
+                <ProtectedRoute>
+                    <Chat />
+                </ProtectedRoute>
+            }
+        />
+
+
+        {/* 404 Not Found - Catch all */}
       <Route
         path="*"
         element={
