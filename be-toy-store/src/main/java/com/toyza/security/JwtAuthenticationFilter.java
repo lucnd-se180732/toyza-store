@@ -1,8 +1,10 @@
 package com.toyza.security;
 
 import com.toyza.entity.User;
+import com.toyza.enums.Privilege;
 import com.toyza.repository.UserRepository;
 import com.toyza.service.JwtService;
+import com.toyza.service.interfaces.RolePrivilegeService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,6 +19,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Component
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final RolePrivilegeService rolePrivilegeService;
 
     @Override
     protected void doFilterInternal(
@@ -54,9 +58,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (user != null && user.isEnabled() && user.isAccountNonLocked()) {
 
-                List<SimpleGrantedAuthority> authorities = List.of(
-                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
-                );
+                List<Privilege> privileges =
+                        rolePrivilegeService.getPrivileges(user.getRole());
+
+                List<SimpleGrantedAuthority> authorities =
+                        Stream.concat(
+                                Stream.of(
+                                        new SimpleGrantedAuthority(
+                                                "ROLE_" + user.getRole().name()
+                                        )
+                                ),
+                                privileges.stream()
+                                        .map(p -> new SimpleGrantedAuthority(p.name()))
+                        ).toList();
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(

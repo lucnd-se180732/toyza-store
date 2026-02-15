@@ -16,13 +16,13 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin/promotions")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminPromotionController {
 
     private final PromotionService promotionService;
 
 
     @PostMapping
+    @PreAuthorize("hasAuthority('PROMOTION_CREATE')")
     public ResponseEntity<PromotionResponse> createPromotion(
             @Valid @RequestBody PromotionRequest request
     ) {
@@ -31,6 +31,7 @@ public class AdminPromotionController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROMOTION_UPDATE')")
     public ResponseEntity<PromotionResponse> updatePromotion(
             @PathVariable UUID id,
             @Valid @RequestBody PromotionRequest request
@@ -40,6 +41,7 @@ public class AdminPromotionController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROMOTION_DELETE')")
     public ResponseEntity<Void> deletePromotion(
             @PathVariable UUID id
     ) {
@@ -48,11 +50,13 @@ public class AdminPromotionController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('PROMOTION_LIST')")
     public ResponseEntity<List<PromotionResponse>> getAllPromotions() {
         return ResponseEntity.ok(promotionService.getAll());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROMOTION_READ')")
     public ResponseEntity<PromotionResponse> getPromotionById(
             @PathVariable UUID id
     ) {
@@ -61,6 +65,7 @@ public class AdminPromotionController {
     }
 
     @PatchMapping("/{id}/enable")
+    @PreAuthorize("hasAuthority('PROMOTION_ACTIVATE')")
     public ResponseEntity<Void> enablePromotion(
             @PathVariable UUID id
     ) {
@@ -69,6 +74,7 @@ public class AdminPromotionController {
     }
 
     @PatchMapping("/{id}/disable")
+    @PreAuthorize("hasAuthority('PROMOTION_DEACTIVATE')")
     public ResponseEntity<Void> disablePromotion(
             @PathVariable UUID id
     ) {
