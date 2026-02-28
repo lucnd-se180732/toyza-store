@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class VoucherController {
 
     // ================= CREATE =================
     @PostMapping
+    @PreAuthorize("hasAuthority('VOUCHER_CREATE')")
     public ResponseEntity<VoucherResponse> create(
             @Valid @RequestBody CreateVoucherRequest request
     ) {
@@ -31,6 +33,7 @@ public class VoucherController {
 
     // ================= UPDATE =================
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('VOUCHER_UPDATE')")
     public ResponseEntity<VoucherResponse> update(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateVoucherRequest request
@@ -41,6 +44,7 @@ public class VoucherController {
 
     // ================= GET BY ID =================
     @GetMapping("/{id}")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<VoucherResponse> getById(
             @PathVariable UUID id
     ) {
@@ -50,6 +54,7 @@ public class VoucherController {
 
     // ================= GET ALL =================
     @GetMapping
+    @PreAuthorize("permitAll()")
     public ResponseEntity<List<VoucherResponse>> getAll() {
         List<VoucherResponse> responses = voucherService.getAll();
         return ResponseEntity.ok(responses);

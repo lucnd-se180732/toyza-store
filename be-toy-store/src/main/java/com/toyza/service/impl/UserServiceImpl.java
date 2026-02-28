@@ -1,6 +1,7 @@
 package com.toyza.service.impl;
 
 import com.toyza.dto.request.UserCreateRequest;
+import com.toyza.dto.response.UserMeResponse;
 import com.toyza.dto.response.UserResponse;
 import com.toyza.entity.User;
 import com.toyza.enums.Provider;
@@ -8,6 +9,7 @@ import com.toyza.enums.Status;
 import com.toyza.exception.ConflictException;
 import com.toyza.exception.NotFoundException;
 import com.toyza.repository.UserRepository;
+import com.toyza.security.SecurityUtils;
 import com.toyza.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -102,6 +104,21 @@ public class UserServiceImpl implements UserService {
 
         user.setEnabled(false);
         userRepository.save(user);
+    }
+
+    @Override
+    public UserMeResponse getCurrentUser() {
+
+        User user = SecurityUtils.currentUser();
+
+        return UserMeResponse.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .role(user.getRole())
+                .build();
     }
 
     private UserResponse toUserResponse(User user) {

@@ -1,6 +1,7 @@
 package com.toyza.service.interfaces;
 
 import com.toyza.dto.request.UserCreateRequest;
+import com.toyza.dto.response.UserMeResponse;
 import com.toyza.dto.response.UserResponse;
 
 import java.util.List;
@@ -17,4 +18,6 @@ public interface UserService {
     List<UserResponse > getAllUsers();
 
     void disableUser(UUID id);
+
+    UserMeResponse getCurrentUser();
 }

@@ -14,17 +14,18 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin/banners")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminBannerController {
 
     private final BannerService bannerService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('BANNER_LIST')")
     public List<BannerResponse> getAll() {
         return bannerService.getAllBanners();
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('BANNER_CREATE')")
     public BannerResponse create(
             @RequestBody @Valid BannerRequest request
     ) {
@@ -32,6 +33,7 @@ public class AdminBannerController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('BANNER_UPDATE')")
     public BannerResponse update(
             @PathVariable UUID id,
             @RequestBody @Valid BannerRequest request
@@ -40,6 +42,7 @@ public class AdminBannerController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('BANNER_DELETE')")
     public void delete(@PathVariable UUID id) {
         bannerService.deleteBanner(id);
     }

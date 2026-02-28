@@ -1,4 +1,4 @@
-package com.toyza.config;
+package com.toyza.initializer;
 
 import com.toyza.entity.User;
 import com.toyza.enums.Provider;

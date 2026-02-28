@@ -2,13 +2,15 @@ package com.toyza.mapper;
 
 import com.toyza.dto.response.ToyResponseDTO;
 import com.toyza.entity.Toys;
+import com.toyza.entity.ToyImage;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, uses = {ToyImageMapper.class})
 public interface ToyMapper {
 
     @Mapping(target = "categoryId", source = "category.id")
@@ -17,6 +19,7 @@ public interface ToyMapper {
         target = "childToys",
         qualifiedByName = "mapChildToys"
     )
+    @Mapping(target = "toyImages", source = "toyImages")
     ToyResponseDTO toResponse(Toys toy);
 
     @Named("mapChildToys")
@@ -33,5 +36,6 @@ public interface ToyMapper {
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "parentToyId", source = "parentToy.id")
     @Mapping(target = "childToys", ignore = true)
+    @Mapping(target = "toyImages", source = "toyImages")
     ToyResponseDTO toResponseWithoutChildren(Toys toy);
 }

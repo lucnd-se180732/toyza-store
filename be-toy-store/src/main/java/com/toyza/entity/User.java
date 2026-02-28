@@ -47,9 +47,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @Enumerated(EnumType.STRING)
-    private Privilege privilege;
-
     private boolean enabled = true;
 
     private boolean accountNonLocked = true;
