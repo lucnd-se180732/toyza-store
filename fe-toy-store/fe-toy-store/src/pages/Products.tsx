@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import Button from '@components/common/Button';
+import { Button } from '@components/common/Button';
 import { formatCurrency } from '@utils/helpers';
 
 interface Product {
@@ -88,7 +88,7 @@ export const Products: React.FC = () => {
             <Button
               key={category}
               variant={selectedCategory === category ? 'primary' : 'outline'}
-              size="small"
+              size="sm"
               onClick={() => setSelectedCategory(category)}
             >
               {category}
@@ -123,7 +123,7 @@ export const Products: React.FC = () => {
                   <span className="text-2xl font-bold text-blue-600">
                     {formatCurrency(product.price)}
                   </span>
-                  <Button variant="primary" size="small">
+                  <Button variant="primary" size="sm">
                     Add to Cart
                   </Button>
                 </div>

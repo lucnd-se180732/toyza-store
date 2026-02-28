@@ -7,7 +7,7 @@ import React from 'react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { AuthProvider } from '@context/AuthContext';
 import AppRoutes from './routes/AppRoutes';
-import Header from '@components/layout/Header';
+import { Header } from '@components/layout/Header/Header.tsx';
 import Footer from '@components/layout/Footer';
 import './App.css';
 

@@ -1,19 +1,23 @@
 /**
  * Login Page
- * User authentication page
  */
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { ROUTES } from '@utils/constants';
-import Input from '@components/common/Input';
-import Button from '@components/common/Button';
+import { Input } from '@components/common/Input';
+import { Button } from '@components/common/Button';
 import { isValidEmailOrPhone } from '@utils/helpers';
+import AuthLayout from "@components/layout/AuthLayout.tsx";
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     identifier: '',
@@ -26,30 +30,15 @@ export const Login: React.FC = () => {
     general: '',
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: '',
-      general: '',
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: '', general: '' }));
   };
 
-  const validate = (): boolean => {
-    const newErrors = {
-      identifier: '',
-      password: '',
-      general: '',
-    };
-
+  const validate = () => {
+    const newErrors = { identifier: '', password: '', general: '' };
     let isValid = true;
 
     if (!formData.identifier) {
@@ -63,9 +52,6 @@ export const Login: React.FC = () => {
     if (!formData.password) {
       newErrors.password = 'Password is required';
       isValid = false;
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-      isValid = false;
     }
 
     setErrors(newErrors);
@@ -78,7 +64,7 @@ export const Login: React.FC = () => {
 
     try {
       setIsLoading(true);
-      await login(formData); // ✔ { identifier, password }
+      await login(formData);
       navigate(ROUTES.DASHBOARD);
     } catch (error: any) {
       setErrors((prev) => ({
@@ -93,62 +79,66 @@ export const Login: React.FC = () => {
   };
 
   return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-        <div className="max-w-md w-full space-y-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Sign in to your account
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Or{' '}
-              <Link
-                  to={ROUTES.REGISTER}
-                  className="text-blue-600 hover:text-blue-500"
-              >
-                create a new account
-              </Link>
-            </p>
+      <AuthLayout
+          title="Welcome Back!"
+          subtitle="Login to continue shopping"
+          rightTitle="Join the Fun 🎉"
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {errors.general && (
+              <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {errors.general}
+              </div>
+          )}
+
+          <Input
+              label="Email or Phone"
+              name="identifier"
+              type="text"
+              placeholder="your@email.com"
+              value={formData.identifier}
+              onChange={handleChange}
+              error={errors.identifier}
+              fullWidth
+          />
+
+          <div className="relative">
+            <Input
+                label="Password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={handleChange}
+                error={errors.password}
+                fullWidth
+            />
+
+            <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-[46px] text-gray-400 hover:text-gray-600 transition"
+            >
+              {showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+              ) : (
+                  <Eye className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {errors.general && (
-                <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
-                  {errors.general}
-                </div>
-            )}
+          <Button type="submit" fullWidth loading={isLoading}>
+            Sign In
+          </Button>
 
-            <div className="space-y-4">
-              <Input
-                  label="Email or Phone"
-                  type="text"
-                  name="identifier"
-                  value={formData.identifier}
-                  onChange={handleChange}
-                  error={errors.identifier}
-                  placeholder="Email or phone number"
-                  fullWidth
-                  required
-              />
-
-              <Input
-                  label="Password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  error={errors.password}
-                  placeholder="••••••••"
-                  fullWidth
-                  required
-              />
-            </div>
-
-            <Button type="submit" fullWidth loading={isLoading}>
-              Sign in
-            </Button>
-          </form>
-        </div>
-      </div>
+          <p className="text-sm text-center text-gray-500">
+            Don't have an account?{' '}
+            <Link to={ROUTES.REGISTER} className="text-toy-red font-semibold">
+              Create one
+            </Link>
+          </p>
+        </form>
+      </AuthLayout>
   );
 };
 

@@ -19,13 +19,23 @@ export const API_ENDPOINTS = {
     ME: '/auth/me',
   },
   CART: {
-    GET_OR_CREATE: '/carts/me',
-    GET_BY_ID: (cartId: string) => `/carts/${cartId}`,
-    ADD_ITEM: '/carts/me/items',
-    REMOVE_ITEM: (cartItemId: string) => `/carts/me/items/${cartItemId}`,
+    GET_OR_CREATE:   '/carts/me',
+    GET_BY_ID:       (cartId: string)     => `/carts/${cartId}`,
+    ADD_ITEM:        '/carts/me/items',
+    REMOVE_ITEM:     (cartItemId: string) => `/carts/me/items/${cartItemId}`,
     UPDATE_QUANTITY: (cartItemId: string) => `/carts/me/items/${cartItemId}/quantity`,
     DECREASE_QUANTITY: (cartItemId: string) => `/carts/me/items/${cartItemId}/decrease`,
+    CLEAR:           '/carts/me/clear',
   },
+
+  WISHLIST: {
+    LIST:   '/wishlist/me',
+    ADD:    '/wishlist/me/items',
+    REMOVE: (productId: string) => `/wishlist/me/items/${productId}`,
+    CLEAR:  '/wishlist/me/clear',
+
+  },
+
   PRODUCTS: {
     LIST: '/products',
     DETAIL: (id: string | number) => `/products/${id}`,
@@ -51,14 +61,35 @@ export const API_ENDPOINTS = {
 
 // Route Paths
 export const ROUTES = {
-  HOME: '/',
-  LOGIN: '/login',
-  REGISTER: '/register',
-  PRODUCTS: '/products',
-  BLOG: '/blog',
-  DASHBOARD: '/dashboard',
-  CHAT: '/chat',
-};
+  // Public
+  HOME:           '/',
+  LOGIN:          '/login',
+  REGISTER:       '/register',
+  BLOG:           '/blog',
+
+  // Products
+  PRODUCTS:       '/products',
+  PRODUCT_DETAIL: '/products/:id',
+
+  // Shopping
+  CART:           '/cart',
+  CHECKOUT:       '/checkout',
+  WISHLIST:       '/wishlist',
+
+  // User
+  PROFILE:        '/profile',
+  ORDERS:         '/orders',
+  ORDER_DETAIL:   '/orders/:id',
+
+  // Staff / Admin
+  ADMIN:          '/admin',
+  STAFF:          '/staff',
+
+  // Other
+  DASHBOARD:      '/dashboard',
+  CHAT:           '/chat',
+  NOT_FOUND:      '*',
+} as const;
 
 // Local Storage Keys
 export const STORAGE_KEYS = {
@@ -66,6 +97,10 @@ export const STORAGE_KEYS = {
   ACCESS_TOKEN: 'accessToken',
   USER: 'user',
   THEME: 'theme',
+  WISHLIST:     'toykingdom_wishlist', // ← thêm mới
+  CART:         'toykingdom_cart',     // ← thêm mới
+  FILTERS:      'toykingdom_filters',  // ← thêm mới (ProductListingPage)
+
 };
 
 // HTTP Status Codes

@@ -7,9 +7,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
 import { ROUTES } from '@utils/constants';
-import Input from '@components/common/Input';
-import Button from '@components/common/Button';
+import { Input } from '@components/common/Input';
+import { Button } from '@components/common/Button';
 import type { RegisterRequest } from '@/types/auth.types';
+import AuthLayout from "@components/layout/AuthLayout.tsx";
 
 export const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -128,141 +129,96 @@ export const Register: React.FC = () => {
   };
 
   return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-        <div className="max-w-md w-full space-y-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">Create your account</h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Already have an account?{' '}
-              <Link to={ROUTES.LOGIN} className="text-blue-600 hover:text-blue-500">
-                Sign in
-              </Link>
-            </p>
+      <AuthLayout
+          title="Create Account"
+          subtitle="Join us and start your journey"
+          rightTitle="Welcome to Toyza 🚀"
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {errors.general && (
+              <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {errors.general}
+              </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+                label="First Name"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleChange}
+                error={errors.firstName}
+                placeholder="John"
+                fullWidth
+            />
+
+            <Input
+                label="Last Name"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleChange}
+                error={errors.lastName}
+                placeholder="Doe"
+                fullWidth
+            />
           </div>
 
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {errors.general && (
-                <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
-                  {errors.general}
-                </div>
-            )}
+          <Input
+              label="Email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              error={errors.email}
+              placeholder="your@email.com"
+              fullWidth
+          />
 
-            <div className="space-y-4">
-              <Input
-                  label="First Name"
-                  type="text"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  error={errors.firstName}
-                  placeholder="John"
-                  fullWidth
-                  required
-              />
+          <Input
+              label="Phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              error={errors.phone}
+              placeholder="0123456789"
+              fullWidth
+          />
 
-              <Input
-                  label="Last Name"
-                  type="text"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  error={errors.lastName}
-                  placeholder="Doe"
-                  fullWidth
-                  required
-              />
+          <Input
+              label="Password"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              error={errors.password}
+              placeholder="••••••••"
+              fullWidth
+          />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Gender <span className="text-red-500">*</span>
-                </label>
-                <select
-                    name="gender"
-                    value={formData.gender}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                >
-                  <option value="">Select gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
-                </select>
-                {errors.gender && <p className="mt-1 text-sm text-red-600">{errors.gender}</p>}
-              </div>
+          <Input
+              label="Confirm Password"
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              error={errors.confirmPassword}
+              placeholder="••••••••"
+              fullWidth
+          />
 
-              <Input
-                  label="Email Address"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  error={errors.email}
-                  placeholder="your@email.com"
-                  fullWidth
-                  required
-              />
+          <Button type="submit" fullWidth loading={isLoading}>
+            Create Account
+          </Button>
 
-              <Input
-                  label="Phone Number"
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  error={errors.phone}
-                  placeholder="0123456789"
-                  fullWidth
-                  required
-              />
-
-              <Input
-                  label="Password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  error={errors.password}
-                  placeholder="••••••••"
-                  fullWidth
-                  required
-              />
-
-              <Input
-                  label="Confirm Password"
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  error={errors.confirmPassword}
-                  placeholder="••••••••"
-                  fullWidth
-                  required
-              />
-            </div>
-
-            <div className="flex items-center">
-              <input
-                  id="terms"
-                  name="terms"
-                  type="checkbox"
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                  required
-              />
-              <label htmlFor="terms" className="ml-2 block text-sm text-gray-900">
-                I agree to the{' '}
-                <a href="#" className="text-blue-600 hover:text-blue-500">
-                  Terms and Conditions
-                </a>
-              </label>
-            </div>
-
-            <Button type="submit" fullWidth loading={isLoading}>
-              Create Account
-            </Button>
-          </form>
-        </div>
-      </div>
+          <p className="text-sm text-center text-gray-500">
+            Already have an account?{' '}
+            <Link to={ROUTES.LOGIN} className="text-toy-red font-semibold">
+              Sign In
+            </Link>
+          </p>
+        </form>
+      </AuthLayout>
   );
+
 };
 
 export default Register;
