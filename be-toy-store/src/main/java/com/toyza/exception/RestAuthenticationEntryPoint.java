@@ -1,4 +1,4 @@
-package com.toyza.config;
+package com.toyza.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
