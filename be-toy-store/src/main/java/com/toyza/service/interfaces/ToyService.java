@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 
 import com.toyza.dto.request.ToyRequestDTO;
+import com.toyza.dto.request.CreateToyWithImagesRequestDTO;
 import com.toyza.dto.response.ToyResponseDTO;
 
 public interface ToyService {
@@ -12,6 +13,13 @@ public interface ToyService {
     //=============== Toy Management =================//
 
     ToyResponseDTO createToy(ToyRequestDTO toyRequestDTO);
+
+    /**
+     * Tạo toy kèm upload ảnh cùng lúc
+     * @param createToyWithImagesRequestDTO DTO chứa thông tin toy và list images
+     * @return ToyResponseDTO với ảnh đã được lưu
+     */
+    ToyResponseDTO createToyWithImages(CreateToyWithImagesRequestDTO createToyWithImagesRequestDTO);
 
     Page<ToyResponseDTO> getAllToys(int page, int size, String sortBy, String direction);
 

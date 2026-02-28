@@ -7,6 +7,7 @@ import com.toyza.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -57,6 +58,13 @@ public class Toys {
     @JsonIgnore
     @ManyToMany(mappedBy = "toys")
     private Set<WishList> wishLists;
+
+    @OneToMany(
+        mappedBy = "toy",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List<ToyImage> toyImages;
 
     // ===== HELPER METHODS =====
     public void addChild(Toys child) {

@@ -3,6 +3,7 @@ package com.toyza.dto.request;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -18,4 +19,5 @@ public class ToyRequestDTO {
     private String status;
     private UUID categoryId;
     private UUID parentToyId;
+    private List<ToyImageRequestDTO> toyImages;
 }
