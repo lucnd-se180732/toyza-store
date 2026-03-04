@@ -37,7 +37,7 @@ export const API_ENDPOINTS = {
   },
 
   PRODUCTS: {
-    LIST: '/products',
+    LIST: '/toys',
     DETAIL: (id: string | number) => `/products/${id}`,
     CREATE: '/products',
     UPDATE: (id: string | number) => `/products/${id}`,

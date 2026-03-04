@@ -1,29 +1,27 @@
 /**
- * App Component
- * Main application entry point with routing and providers
+ * App Root
+ * Wraps all providers in correct order and renders router
  */
 
 import React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
-import { AuthProvider } from '@context/AuthContext';
-import AppRoutes from './routes/AppRoutes';
-import { Header } from '@components/layout/Header/Header.tsx';
-import Footer from '@components/layout/Footer';
+import { BrowserRouter }    from 'react-router-dom';
+import { AuthProvider }     from '@/context/AuthContext';
+import { CartProvider }     from '@/context/CartContext';
+import { WishlistProvider } from '@/context/WishlistContext';
+import    AppRouter           from '@/routes/AppRouter';
 import './App.css';
 
 const App: React.FC = () => {
   return (
-    <Router>
-      <AuthProvider>
-        <div className="flex flex-col min-h-screen">
-          <Header />
-          <main className="flex-grow">
-            <AppRoutes />
-          </main>
-          <Footer />
-        </div>
-      </AuthProvider>
-    </Router>
+      <BrowserRouter>
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <AppRouter />
+            </WishlistProvider>
+          </CartProvider>
+        </AuthProvider>
+      </BrowserRouter>
   );
 };
 
