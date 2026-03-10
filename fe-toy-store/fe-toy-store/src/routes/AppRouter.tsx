@@ -34,10 +34,10 @@ export default function AppRouter() {
           }
         />
         <Route path="/register" element={
-            <PublicOnlyRoute>
-              <RegisterPage />
-            </PublicOnlyRoute>
-          } />
+          <PublicOnlyRoute>
+            <RegisterPage />
+          </PublicOnlyRoute>
+        } />
         <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
         <Route
           path="/profile"

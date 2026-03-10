@@ -11,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -45,20 +43,21 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Map<String, Object>> getCurrentUser(Authentication authentication) {
+    public ResponseEntity<AuthResponse.UserDto> getCurrentUser(Authentication authentication) {
         User user = authService.getProfile(authentication.getName());
-        return ResponseEntity.ok(Map.of(
-                "id", user.getId(),
-                "email", user.getEmail() != null ? user.getEmail() : "",
-                "phone", user.getPhone() != null ? user.getPhone() : "",
-                "name", user.getName() != null ? user.getName() : "",
-                "role", user.getRole(),
-                "provider", user.getProvider()
-        ));
+        AuthResponse.UserDto dto = AuthResponse.UserDto.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .name(user.getName())
+                .role(user.getRole())
+                .provider(user.getProvider())
+                .build();
+        return ResponseEntity.ok(dto);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    public ResponseEntity<java.util.Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error", ex.getMessage()));
     }
 }

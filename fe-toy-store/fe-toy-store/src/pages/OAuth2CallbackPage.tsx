@@ -19,8 +19,7 @@ export default function OAuth2CallbackPage() {
     }).catch(() => {
       navigate('/login?error=oauth_failed', { replace: true })
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [navigate, searchParams, setTokenFromOAuth])
 
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
