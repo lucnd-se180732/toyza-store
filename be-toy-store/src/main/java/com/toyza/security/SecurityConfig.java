@@ -29,6 +29,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                // CSRF disabled intentionally: this API uses stateless JWT Bearer tokens
+                // in the Authorization header, not cookies. CSRF attacks require
+                // cookie-based auth to be effective, so disabling CSRF is safe here.
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session ->
